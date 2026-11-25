@@ -3,6 +3,7 @@
 #include <dxgi1_6.h>
 #include <d3dcompiler.h>
 #include <vector>
+#include "Colour.h"
 
 #pragma comment ( lib , "d3d12" )
 #pragma comment ( lib , "dxgi" )
@@ -38,6 +39,9 @@ public:
 
 	D3D12_VIEWPORT viewport;
 	D3D12_RECT scissorRect;
+
+
+	ID3D12RootSignature* rootSignature;
 
 
 	void Init(HWND hwnd, int _width, int _height);
@@ -98,6 +102,17 @@ public:
 		graphicsQueueFence[frameIndex].signal(graphicsQueue);
 		swapchain -> Present(1, 0);
 
+	}
+	void UploadResource(ID3D12Resource* dstResource, const void* data, unsigned int size,
+		D3D12_RESOURCE_STATES targetState, D3D12_PLACED_SUBRESOURCE_FOOTPRINT* texFootprint = NULL);
+
+	void init(Core* core, void* vertices, int vertexSizeInBytes, int numVertices) {
+
+	}
+	void BeginRenderPass() {
+		getCommandList() -> RSSetViewports(1, &viewport);
+		getCommandList() -> RSSetScissorRects(1, &scissorRect);
+		getCommandList() -> SetGraphicsRootSignature(rootSignature);
 	}
 
 };

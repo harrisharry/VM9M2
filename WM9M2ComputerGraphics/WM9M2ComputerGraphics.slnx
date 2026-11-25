@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="WM9M2ComputerGraphics.vcxproj" />
+  <Project Path="WM9M2ComputerGraphics.vcxproj" Id="01d1c505-476f-4da3-b2f4-4d24956308cb" />
 </Solution>

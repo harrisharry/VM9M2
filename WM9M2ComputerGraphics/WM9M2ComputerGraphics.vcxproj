@@ -141,13 +141,31 @@
   <ItemGroup>
     <ClCompile Include="Core.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Vector.cpp" />
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Barrier.h" />
+    <ClInclude Include="Colour.h" />
+    <ClInclude Include="ConstantBuffer.h" />
     <ClInclude Include="Core.h" />
     <ClInclude Include="Fence.h" />
+    <ClInclude Include="Math.h" />
+    <ClInclude Include="MathCommon.h" />
+    <ClInclude Include="PSOManager.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="ScreenPrimitiveToDraw.h" />
+    <ClInclude Include="ScreenSpaceTriangle.h" />
+    <ClInclude Include="Vector.h" />
     <ClInclude Include="Window.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="WM9M2ComputerGraphics.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="PixelShader.txt" />
+    <Text Include="PulsingPixelShader.txt" />
+    <Text Include="vertexShader.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
