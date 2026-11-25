@@ -1,6 +1,11 @@
 #pragma once
 #include "Core.h"
 
+struct ConstantData {
+	float time = 0;
+	float padding[3];
+	MathLib::Vec4f lights[4];
+};
 
 class  alignas(16) Constant_Buffer {
 public:
@@ -9,8 +14,7 @@ public:
 	unsigned char* buffer;
 	unsigned int cbSizeInBytes;
 
-
-	float time = 0;
+	ConstantData data;
 
 	void init(Core* core, unsigned int sizeInBytes, int frames)
 	{
