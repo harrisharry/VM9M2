@@ -156,6 +156,7 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="ScreenPrimitiveToDraw.h" />
     <ClInclude Include="ScreenSpaceTriangle.h" />
+    <ClInclude Include="SimpleTimer.hpp" />
     <ClInclude Include="Vector.h" />
     <ClInclude Include="Window.h" />
   </ItemGroup>

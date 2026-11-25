@@ -114,5 +114,8 @@ public:
 		getCommandList() -> RSSetScissorRects(1, &scissorRect);
 		getCommandList() -> SetGraphicsRootSignature(rootSignature);
 	}
+	int FrameIndex() {
+		return swapchain->GetCurrentBackBufferIndex();
+	}
 
 };

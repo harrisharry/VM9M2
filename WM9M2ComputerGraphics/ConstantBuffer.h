@@ -2,10 +2,15 @@
 #include "Core.h"
 
 
-class Constant_Buffer {
+class  alignas(16) Constant_Buffer {
+public:
+
 	ID3D12Resource* constantBuffer;
 	unsigned char* buffer;
 	unsigned int cbSizeInBytes;
+
+
+	float time = 0;
 
 	void init(Core* core, unsigned int sizeInBytes, int frames)
 	{
@@ -29,12 +34,12 @@ class Constant_Buffer {
 		hr = constantBuffer -> Map(0, NULL, (void**)&buffer);
 	}
 
-	void update(void* data, unsigned int sizeInBytes, int frame)
+	void Update(void* data, unsigned int sizeInBytes, int frame)
 	{
 		memcpy(buffer + (frame * cbSizeInBytes), data, sizeInBytes);
 	}
 
-	D3D12_GPU_VIRTUAL_ADDRESS getGPUAddress(int frame)
+	D3D12_GPU_VIRTUAL_ADDRESS GetGPUAddress(int frame)
 	{
 		return (constantBuffer -> GetGPUVirtualAddress() + (frame * cbSizeInBytes));
 	}
