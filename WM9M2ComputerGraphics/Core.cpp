@@ -6,6 +6,11 @@ extern "C" {
 
 void Core::Init(HWND hwnd, int _width, int _height) {
 	
+	ID3D12Debug1* debug;
+	D3D12GetDebugInterface(IID_PPV_ARGS(&debug));
+	debug -> EnableDebugLayer();
+	debug -> Release();
+
 	IDXGIAdapter1* adapterf;
 	std::vector <IDXGIAdapter1*> adapters;
 	IDXGIFactory6* factory = NULL;
@@ -181,7 +186,10 @@ void Core::Init(HWND hwnd, int _width, int _height) {
 	rootDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 	ID3DBlob* serialized;
 	ID3DBlob* error;
-	D3D12SerializeRootSignature(&rootDesc, D3D_ROOT_SIGNATURE_VERSION_1, &serialized, &error);
+	HRESULT hr = D3D12SerializeRootSignature(&rootDesc, D3D_ROOT_SIGNATURE_VERSION_1, &serialized, &error);
+	if (FAILED(hr)) {
+		int temp;
+	}
 	device -> CreateRootSignature(0, serialized -> GetBufferPointer(), serialized -> GetBufferSize(), IID_PPV_ARGS(&rootSignature));
 	serialized -> Release();
 

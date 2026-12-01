@@ -8,6 +8,7 @@
 #include "SimpleTimer.hpp"
 #include "ConstantBuffer.h"
 #include "ShaderManager.h"
+#include "VertexLayoutCashe.h"
 
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
@@ -27,10 +28,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	
 	//Create the neccesary shader.
 	Shader* lightsShader = shaderManager->HandleShaderCreation("LightsShader", "./vertexShader.txt", "./PulsingPixelShader.txt");
-
+	Shader* normalsShader = shaderManager->HandleShaderCreation("NormalsShader","./NormalsVertexShader.txt", "./NormalsPixelShader.txt");
 	//PSOs creation
 	PSOManager* psoManager = new PSOManager();
-	psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,triangleData.inputLayoutDesc);
+	psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,VertexLayoutCashe::GetStaticLayout());
+	psoManager->createPSO(&core, "NoirmalsPSO", normalsShader->vertexShader,normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
 
 
 	SimpleTimer::Stopwatch timer;

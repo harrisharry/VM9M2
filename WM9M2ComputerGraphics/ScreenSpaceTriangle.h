@@ -1,14 +1,9 @@
 #pragma once
 #include "Math.h"
+#include "Vertex.h"
 #include "Vector.h"
 #include "Colour.h"
 #include "Core.h"
-
-struct PRIM_VERTEX
-{
-	MathLib::Vec3f position;
-	Colour colour;
-};
 
 class ScreenSpaceTriangle {
 	
@@ -19,17 +14,17 @@ public:
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc;
 
 
-	PRIM_VERTEX vertices[3];
+	STATIC_VERTEX vertices[3];
 	void create(Core *core)
 	{
-		vertices[0].position = MathLib::Vec3f(0, 1.0f, 0);
-		vertices[0].colour = Colour(1.0f,0, 0,1.0f);
-		vertices[1].position = MathLib::Vec3f(-1.0f, -1.0f, 0);
-		vertices[1].colour = Colour(0, 1.0f, 0,1.0f);
-		vertices[2].position = MathLib::Vec3f(1.0f, -1.0f, 0);
-		vertices[2].colour = Colour(0,0,1.0f,1.0f);
+		//vertices[0].position = MathLib::Vec3f(0, 1.0f, 0);
+		//vertices[0].colour = Colour(1.0f,0, 0,1.0f);
+		//vertices[1].position = MathLib::Vec3f(-1.0f, -1.0f, 0);
+		//vertices[1].colour = Colour(0, 1.0f, 0,1.0f);
+		//vertices[2].position = MathLib::Vec3f(1.0f, -1.0f, 0);
+		//vertices[2].colour = Colour(0,0,1.0f,1.0f);
 
-		init(core,&vertices[0],sizeof(PRIM_VERTEX),3);
+		init(core,&vertices[0],sizeof(STATIC_VERTEX),3);
 	}
 
 	void init(Core* core, void* vertices, int vertexSizeInBytes, int numVertices)

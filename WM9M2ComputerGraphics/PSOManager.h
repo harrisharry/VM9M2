@@ -5,6 +5,8 @@
 #include <unordered_map>
 #include <string>
 #include "Core.h"
+
+#include <comdef.h>
 class PSOManager {
 public:
 	std::unordered_map<std::string, ID3D12PipelineState*> psos;
@@ -67,9 +69,10 @@ public:
 		desc.SampleDesc.Count = 1;
 
 		ID3D12PipelineState* pso;
-		HRESULT hr = core -> device -> CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&pso));
+		HRESULT hr = core->device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&pso));
+		psos.insert({ name,pso });
+		
 
-		psos.insert({name,pso});
 	}
 
 	void bind(Core* core, std::string name) {
@@ -78,7 +81,7 @@ public:
 		ID3D12PipelineState* pState = psos[name];
 		if (pState == nullptr)
 		{
-			int num = 5;
+			return;
 		}
 		core -> getCommandList() -> SetPipelineState(psos[name]);
 	}
