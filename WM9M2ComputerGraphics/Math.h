@@ -12,6 +12,22 @@ static T lerp(const T a, const T b, float t)
 
 namespace MathLib {
 
+	static float Dot(const Vec3f& vec1, const Vec3f& vec2)
+	{
+		return vec1.x * vec2.x + vec1.y * vec2.y + vec1.z * vec2.z;
+	}
+	static Vec3f Cross(const Vec3f vec1, const Vec3f& vec2) {
+		return Vec3f(vec1.v[1] * vec2.v[2] - vec1.v[2] * vec2.v[1],
+			vec1.v[2] * vec2.v[0] - vec1.v[0] * vec2.v[2],
+			vec1.v[0] * vec2.v[1] - vec1.v[1] * vec2.v[0]);
+	}
+	static float ToRadians(float degrees) {
+		return degrees * (M_PI / 180);
+	}
+	static float ToDegrees(float radians) {
+		return (180 / M_PI) * radians;
+	}
+
 
 	
 	class Mat4 {
@@ -200,6 +216,7 @@ namespace MathLib {
 
 			MathLib::Vec3f viewDir = (to - from).normalize();
 			MathLib::Vec3f right = MathLib::Cross(up,viewDir);
+			right = right.normalize();
 			MathLib::Vec3f correctUp = MathLib::Cross(viewDir, right);
 			correctUp = correctUp.normalize();
 
@@ -223,7 +240,7 @@ namespace MathLib {
 			mat[14] = 0;
 			mat[15] = 1;
 
-			
+			return mat;
 		}
 	};
 
@@ -438,19 +455,4 @@ namespace MathLib {
 		}
 	};
 
-	static float Dot(const Vec3f& vec1, const Vec3f& vec2)
-	{
-		return vec1.x * vec2.x + vec1.y * vec2.y + vec1.z * vec2.z;
-	}
-	static Vec3f Cross(const Vec3f vec1, const Vec3f& vec2) {
-		return Vec3f(vec1.v[1] * vec2.v[2] - vec1.v[2] * vec2.v[1],
-			vec1.v[2] * vec2.v[0] - vec1.v[0] * vec2.v[2],
-			vec1.v[0] * vec2.v[1] - vec1.v[1] * vec2.v[0]);
-	}
-	static float ToRadians(float degrees) {
-		return degrees * (M_PI / 180);
-	}
-	static float ToDegrees(float radians) {
-		return (180 / M_PI) * radians;
-	}
 }

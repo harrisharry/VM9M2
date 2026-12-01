@@ -34,4 +34,8 @@ public:
 
 		mesh = new Mesh(core, vertices, indices);
 	}
+
+	void Draw(Core* core) {
+		mesh->Draw(core);
+	}
 };

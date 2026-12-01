@@ -11,6 +11,8 @@
 #include "VertexLayoutCashe.h"
 
 
+#include "Plane.h"
+
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	PSTR lpCmdLine, int nCmdShow)
 {
@@ -34,24 +36,31 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,VertexLayoutCashe::GetStaticLayout());
 	psoManager->createPSO(&core, "NormalsPSO", normalsShader->vertexShader,normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
 
+	Plane simplePlane(&core);
 
 	SimpleTimer::Stopwatch timer;
 
 	ConstantData dataStruct;
+	float totalTime = 0;
 	dataStruct.time = 0;
+	MathLib::Mat4 identity;
 	timer.Start();
 	while (true) {
 
+		MathLib::Vec3f fromPos = MathLib::Vec3f(11 * std::cos(totalTime),5,11 * std::sinf(totalTime));
+		MathLib::Mat4 lookAt = MathLib::Mat4::LookAt(fromPos, MathLib::Vec3f(0,1,0), MathLib::Vec3f(0,1,0));
+		MathLib::Mat4 viewProj = lookAt.mul(MathLib::Mat4::PrespectiveMatrix(1,90.0f,0.01,10000));
+
 		timer.Stop();
-		dataStruct.time += timer.GetStopwatchSeconds();
+		totalTime += timer.GetStopwatchSeconds();
 		timer.Start();
-		for (int i = 0; i < 4; i++)
-		{
-			float angle = dataStruct.time + (i * M_PI / 2.0f);
-			dataStruct.lights[i] = MathLib::Vec4f(win._width / 2.0f + (cosf(angle) * (win._width * 0.3f)),
-				win._height / 2.0f + (sinf(angle) * (win._height * 0.3f)),
-				0, 0);
-		}
+		//for (int i = 0; i < 4; i++)
+		//{
+		//	float angle = dataStruct.time + (i * M_PI / 2.0f);
+		//	dataStruct.lights[i] = MathLib::Vec4f(win._width / 2.0f + (cosf(angle) * (win._width * 0.3f)),
+		//		win._height / 2.0f + (sinf(angle) * (win._height * 0.3f)),
+		//		0, 0);
+		//}
 
 
 
@@ -64,14 +73,17 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		//tri.draw(&core, &constBufferCPU);
 		
 		core.BeginRenderPass();
-		lightsShader->pixelConstBuffers[0].Update("lights", &dataStruct.lights);
-		lightsShader->pixelConstBuffers[0].Update("time", &dataStruct.time);
-		//constBufferCPU.Update((void*)&constBufferCPU.data, sizeof(ConstantData), core.FrameIndex()); //Update the constant buffer on the GPU with the required data.
-		//lightsShader->pixelConstBuffers[0].Update("time", );
+		//lightsShader->pixelConstBuffers[0].Update("lights", &dataStruct.lights);
+		//lightsShader->pixelConstBuffers[0].Update("time", &dataStruct.time);
+		
+
+
+		normalsShader->vertexConstBuffers[0].Update("W", &identity);
+		normalsShader->vertexConstBuffers[0].Update("VP",&viewProj);
 		core.getCommandList()->SetGraphicsRootConstantBufferView(1, lightsShader->pixelConstBuffers[0].GetGPUAddress()); //Set the graphics root constant buffer view.
 		psoManager->bind(&core, "NormalsPSO"); //Bind the pso.
-		lightsShader->Apply(&core);
-		triangleData.draw(&core);
+		normalsShader->Apply(&core);
+		simplePlane.Draw(&core);
 
 
 		core.FinishFrame();
