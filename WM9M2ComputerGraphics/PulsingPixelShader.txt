@@ -1,4 +1,4 @@
-cbuffer bufferName : register(b0)
+cbuffer bufferName : register(b0) 
 {
     float time;
     float3 padding;
