@@ -194,6 +194,37 @@ namespace MathLib {
 			matrix[14] = 11;
 			return matrix;
 		}
+		static Mat4 LookAt(MathLib::Vec3f from, MathLib::Vec3f to, MathLib::Vec3f up = MathLib::Vec3f(0,1,0)) {
+
+			Mat4 mat;
+
+			MathLib::Vec3f viewDir = (to - from).normalize();
+			MathLib::Vec3f right = MathLib::Cross(up,viewDir);
+			MathLib::Vec3f correctUp = MathLib::Cross(viewDir, right);
+			correctUp = correctUp.normalize();
+
+			mat[0] = right.x;
+			mat[1] = right.y;
+			mat[2] = right.z;
+			mat[3] = MathLib::Dot(-from, right);
+
+			mat[4] = correctUp.x;
+			mat[5] = correctUp.y;
+			mat[6] = correctUp.z;
+			mat[7] = MathLib::Dot(-from, correctUp);
+
+			mat[8] = viewDir.x;
+			mat[9] = viewDir.y;
+			mat[10] = viewDir.z;
+			mat[11] = MathLib::Dot(-from,viewDir);
+
+			mat[12] = 0;
+			mat[13] = 0;
+			mat[14] = 0;
+			mat[15] = 1;
+
+			
+		}
 	};
 
 	//Representation of a vector.

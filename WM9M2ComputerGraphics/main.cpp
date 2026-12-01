@@ -32,7 +32,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	//PSOs creation
 	PSOManager* psoManager = new PSOManager();
 	psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,VertexLayoutCashe::GetStaticLayout());
-	psoManager->createPSO(&core, "NoirmalsPSO", normalsShader->vertexShader,normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
+	psoManager->createPSO(&core, "NormalsPSO", normalsShader->vertexShader,normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
 
 
 	SimpleTimer::Stopwatch timer;
@@ -69,7 +69,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		//constBufferCPU.Update((void*)&constBufferCPU.data, sizeof(ConstantData), core.FrameIndex()); //Update the constant buffer on the GPU with the required data.
 		//lightsShader->pixelConstBuffers[0].Update("time", );
 		core.getCommandList()->SetGraphicsRootConstantBufferView(1, lightsShader->pixelConstBuffers[0].GetGPUAddress()); //Set the graphics root constant buffer view.
-		psoManager->bind(&core, "DefaultPSO"); //Bind the pso.
+		psoManager->bind(&core, "NormalsPSO"); //Bind the pso.
 		lightsShader->Apply(&core);
 		triangleData.draw(&core);
 
