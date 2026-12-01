@@ -109,6 +109,9 @@ public:
 	void init(Core* core, void* vertices, int vertexSizeInBytes, int numVertices) {
 
 	}
+	/// <summary>
+	/// Resets the command lists, and sets the root signiture.
+	/// </summary>
 	void BeginRenderPass() {
 		getCommandList() -> RSSetViewports(1, &viewport);
 		getCommandList() -> RSSetScissorRects(1, &scissorRect);

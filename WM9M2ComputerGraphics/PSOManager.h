@@ -73,6 +73,13 @@ public:
 	}
 
 	void bind(Core* core, std::string name) {
+
+		//Debug
+		ID3D12PipelineState* pState = psos[name];
+		if (pState == nullptr)
+		{
+			int num = 5;
+		}
 		core -> getCommandList() -> SetPipelineState(psos[name]);
 	}
 

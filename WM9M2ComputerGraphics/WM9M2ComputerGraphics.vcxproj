@@ -141,6 +141,7 @@
   <ItemGroup>
     <ClCompile Include="Core.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="ShaderManager.cpp" />
     <ClCompile Include="Vector.cpp" />
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
@@ -156,8 +157,11 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="ScreenPrimitiveToDraw.h" />
     <ClInclude Include="ScreenSpaceTriangle.h" />
+    <ClInclude Include="Shader.h" />
+    <ClInclude Include="ShaderManager.h" />
     <ClInclude Include="SimpleTimer.hpp" />
     <ClInclude Include="Vector.h" />
+    <ClInclude Include="VertexLayoutCashe.h" />
     <ClInclude Include="Window.h" />
   </ItemGroup>
   <ItemGroup>

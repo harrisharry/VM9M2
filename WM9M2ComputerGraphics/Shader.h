@@ -6,8 +6,8 @@
 
 class Shader {
 
-private:
 
+public:
 	ID3DBlob* vertexShader;
 	ID3DBlob* pixelShader;
 	ID3DBlob* status;
@@ -35,7 +35,6 @@ private:
 		}
 	}
 
-public:
 
 	Shader(std::string vertexFileDirectory, std::string pixelFileDirectory) {
 		CompileShaderFromStrings(vertexFileDirectory, pixelFileDirectory);

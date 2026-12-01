@@ -7,7 +7,7 @@
 #include "ScreenPrimitiveToDraw.h"
 #include "SimpleTimer.hpp"
 #include "ConstantBuffer.h"
-
+#include "ShaderManager.h"
 class firsttri
 {
 public:
@@ -31,7 +31,7 @@ public:
 		core->BeginRenderPass();
 		constBuffer->Update((void*) & constBuffer->data, sizeof(ConstantData), core->FrameIndex());
 		core->getCommandList()->SetGraphicsRootConstantBufferView(1, constBuffer->GetGPUAddress(core->FrameIndex()));
-		PSOManager.bind(core, "Triangle");
+		PSOManager.bind(core, "DefaultPSO");
 		screenTriangle.draw(core);
 	}
 };
@@ -46,8 +46,21 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Core core;
 	core.Init(win.hwnd,win._width,win._height);
 
-	firsttri tri;
-	tri.create(&core);
+
+	ScreenSpaceTriangle triangleData; //Triangle data we want to draw.
+	triangleData.create(&core);
+
+	ShaderManager* shaderManager = new ShaderManager;
+	
+	//Create the neccesary shader.
+	Shader* lightsShader = shaderManager->HandleShaderCreation("LightsShader", "./vertexShader.txt", "./PulsingPixelShader.txt");
+
+	//PSOs creation
+	PSOManager* psoManager = new PSOManager();
+	psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,triangleData.inputLayoutDesc);
+
+	//firsttri tri;
+	//tri.create(&core);
 
 	Constant_Buffer constBufferCPU;
 	constBufferCPU.init(&core,256,5);
@@ -67,13 +80,23 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 				win._height / 2.0f + (sinf(angle) * (win._height * 0.3f)),
 				0, 0);
 		}
+
+
+
 		core.BeginFrame();
 		win.ProcessMessages();
 		if (win.keys[VK_ESCAPE] == 1)
 		{
 			break;
 		}
-		tri.draw(&core, &constBufferCPU);
+		//tri.draw(&core, &constBufferCPU);
+		core.BeginRenderPass();
+		constBufferCPU.Update((void*)&constBufferCPU.data, sizeof(ConstantData), core.FrameIndex()); //Update the constant buffer on the GPU with the required data.
+		core.getCommandList()->SetGraphicsRootConstantBufferView(1, constBufferCPU.GetGPUAddress(core.FrameIndex())); //Set the graphics root constant buffer view.
+		psoManager->bind(&core, "DefaultPSO"); //Bind the pso.
+		triangleData.draw(&core);
+
+
 		core.FinishFrame();
 
 		timer.Stop();
