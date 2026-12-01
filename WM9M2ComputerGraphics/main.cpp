@@ -8,33 +8,6 @@
 #include "SimpleTimer.hpp"
 #include "ConstantBuffer.h"
 #include "ShaderManager.h"
-class firsttri
-{
-public:
-
-
-
-	ScreenSpaceTriangle screenTriangle;
-	PSOManager PSOManager;
-	ScreenPrimitiveToDraw x;
-
-	firsttri() {};
-
-	void create(Core* core)
-	{
-		screenTriangle.create(core);
-		x.Init("./vertexShader.txt", "./PulsingPixelShader.txt");
-		PSOManager.createPSO(core, "Triangle", x.vertexShader, x.pixelShader, screenTriangle.inputLayoutDesc);
-	}
-
-	void draw(Core* core, Constant_Buffer* constBuffer) {
-		//core->BeginRenderPass();
-		//constBuffer->Update((void*) & constBuffer->data, sizeof(ConstantData), core->FrameIndex());
-		//core->getCommandList()->SetGraphicsRootConstantBufferView(1, constBuffer->GetGPUAddress());
-		//PSOManager.bind(core, "DefaultPSO");
-		//screenTriangle.draw(core);
-	}
-};
 
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
@@ -59,11 +32,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	PSOManager* psoManager = new PSOManager();
 	psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,triangleData.inputLayoutDesc);
 
-	//firsttri tri;
-	//tri.create(&core);
-
-	Constant_Buffer constBufferCPU;
-	constBufferCPU.init(&core,256,5);
 
 	SimpleTimer::Stopwatch timer;
 
@@ -98,8 +66,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		lightsShader->pixelConstBuffers[0].Update("time", &dataStruct.time);
 		//constBufferCPU.Update((void*)&constBufferCPU.data, sizeof(ConstantData), core.FrameIndex()); //Update the constant buffer on the GPU with the required data.
 		//lightsShader->pixelConstBuffers[0].Update("time", );
-		core.getCommandList()->SetGraphicsRootConstantBufferView(1, constBufferCPU.GetGPUAddress()); //Set the graphics root constant buffer view.
+		core.getCommandList()->SetGraphicsRootConstantBufferView(1, lightsShader->pixelConstBuffers[0].GetGPUAddress()); //Set the graphics root constant buffer view.
 		psoManager->bind(&core, "DefaultPSO"); //Bind the pso.
+		lightsShader->Apply(&core);
 		triangleData.draw(&core);
 
 
