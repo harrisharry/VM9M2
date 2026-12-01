@@ -18,7 +18,7 @@ public:
 	D3D12_INPUT_ELEMENT_DESC inputLayout[2];
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc;
 
-	
+
 	PRIM_VERTEX vertices[3];
 	void create(Core *core)
 	{
