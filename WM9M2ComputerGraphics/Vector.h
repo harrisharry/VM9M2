@@ -12,7 +12,7 @@ namespace MathLib
 	public:
 		//Two ways of accessing the same memory.
 		union {
-			int v[3]; //Can access and loop through like an array. 
+			float v[3]; //Can access and loop through like an array. 
 			struct { float x, y, z; };
 		};
 

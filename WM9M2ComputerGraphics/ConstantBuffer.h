@@ -75,7 +75,6 @@ public:
 
 	void Update(std::string name, void* data)
 	{
-		//memcpy(buffer + (frame * cbSizeInBytes), data, sizeInBytes);
 		ConstantBufferVariable cbVariable = constantBufferData[name];
 		unsigned int offset = offsetIndex * cbSizeInBytes;
 		memcpy(&buffer[offset + cbVariable.offset],data,cbVariable.size);

@@ -163,7 +163,7 @@ namespace MathLib {
 			for (int i = 0; i < 4; i++) {
 				for (int j = 0; j < 4; j++)
 				{
-					reverse[j, i] = matrix[i, j];
+					reverse[i, j] = matrix[j,i];
 				}
 			}
 			
@@ -200,21 +200,39 @@ namespace MathLib {
 			return inv;
 		}
 
-		static Mat4 PrespectiveMatrix(float aspect,float fov /*In radians*/, float near, float far) {
+		static Mat4 PrespectiveMatrix(float aspect,float fov /*In degrees*/, float near, float far) {
+			fov = ToRadians(fov);
 			Mat4 matrix;
 
-			matrix[0] = 1 / aspect * std::tan(fov / 2);
-			matrix[5] = 1 / std::tan(fov / 2);
-			matrix[10] = far / far - near;
-			matrix[11] = -far * near / far - near;
-			matrix[14] = 11;
+
+			matrix[0] = 1 / (aspect * std::tan(fov / 2));
+			matrix[1] = 0;
+			matrix[2] = 0;
+			matrix[3] = 0;
+
+			matrix[4] = 0;
+			matrix[5] = 1 /( std::tan(fov / 2));
+			matrix[6] = 0;
+			matrix[7] = 0;
+
+			matrix[8] = 0;
+			matrix[9] = 0;
+			matrix[10] = far / (far - near);
+			matrix[11] = (-far * near) / (far - near);
+
+			matrix[12] = 0;
+			matrix[13] = 0;
+			matrix[14] = 1;
+			matrix[15] = 0;
+
 			return matrix;
 		}
 		static Mat4 LookAt(MathLib::Vec3f from, MathLib::Vec3f to, MathLib::Vec3f up = MathLib::Vec3f(0,1,0)) {
 
 			Mat4 mat;
 
-			MathLib::Vec3f viewDir = (to - from).normalize();
+			MathLib::Vec3f viewDir = (to - from);
+			viewDir = viewDir.normalize();
 			MathLib::Vec3f right = MathLib::Cross(up,viewDir);
 			right = right.normalize();
 			MathLib::Vec3f correctUp = MathLib::Cross(viewDir, right);
@@ -223,17 +241,17 @@ namespace MathLib {
 			mat[0] = right.x;
 			mat[1] = right.y;
 			mat[2] = right.z;
-			mat[3] = MathLib::Dot(-from, right);
+			mat[3] = -MathLib::Dot(from, right);
 
 			mat[4] = correctUp.x;
 			mat[5] = correctUp.y;
 			mat[6] = correctUp.z;
-			mat[7] = MathLib::Dot(-from, correctUp);
+			mat[7] = -MathLib::Dot(from, correctUp);
 
 			mat[8] = viewDir.x;
 			mat[9] = viewDir.y;
 			mat[10] = viewDir.z;
-			mat[11] = MathLib::Dot(-from,viewDir);
+			mat[11] = -MathLib::Dot(from,viewDir);
 
 			mat[12] = 0;
 			mat[13] = 0;

@@ -49,7 +49,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 		MathLib::Vec3f fromPos = MathLib::Vec3f(11 * std::cos(totalTime),5,11 * std::sinf(totalTime));
 		MathLib::Mat4 lookAt = MathLib::Mat4::LookAt(fromPos, MathLib::Vec3f(0,1,0), MathLib::Vec3f(0,1,0));
-		MathLib::Mat4 viewProj = lookAt.mul(MathLib::Mat4::PrespectiveMatrix(1,90.0f,0.01,10000));
+		MathLib::Mat4 perspectiveMat = MathLib::Mat4::PrespectiveMatrix(1024 / 1024, 90.0f, 0.01, 10000);
+		//MathLib::Mat4 viewProj = lookAt.mul(perspectiveMat);
+		MathLib::Mat4 viewProj = perspectiveMat.mul(lookAt);
+
 
 		timer.Stop();
 		totalTime += timer.GetStopwatchSeconds();

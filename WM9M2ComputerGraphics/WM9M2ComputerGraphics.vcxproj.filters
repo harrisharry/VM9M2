@@ -30,6 +30,9 @@
     <ClCompile Include="ShaderManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Mesh.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Window.h">
@@ -83,6 +86,15 @@
     <ClInclude Include="VertexLayoutCashe.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Mesh.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Plane.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Vertex.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="WM9M2ComputerGraphics.rc">
@@ -97,6 +109,12 @@
       <Filter>Resource Files</Filter>
     </Text>
     <Text Include="PulsingPixelShader.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
+    <Text Include="NormalsPixelShader.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
+    <Text Include="NormalsVertexShader.txt">
       <Filter>Resource Files</Filter>
     </Text>
   </ItemGroup>
