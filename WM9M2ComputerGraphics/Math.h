@@ -199,6 +199,13 @@ namespace MathLib {
 			}
 			return inv;
 		}
+		Mat4& Scale(const float scale) {
+			m[0] *= scale;
+			m[5] *= scale;
+			m[10] *= scale;
+
+			return *this;
+		}
 
 		static Mat4 PrespectiveMatrix(float aspect,float fov /*In degrees*/, float near, float far) {
 			fov = ToRadians(fov);
@@ -260,6 +267,7 @@ namespace MathLib {
 
 			return mat;
 		}
+
 	};
 
 	//Representation of a vector.

@@ -1,4 +1,7 @@
+#pragma 
+
 #include "Math.h"
+#include "StaticMesh.h"
 #include<Windows.h>
 #include "Window.h"
 #include "Core.h"
@@ -9,7 +12,6 @@
 #include "ConstantBuffer.h"
 #include "ShaderManager.h"
 #include "VertexLayoutCashe.h"
-
 
 #include "Plane.h"
 
@@ -39,6 +41,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Square simplePlane(&core);
 
 	Sphere sphereShape(&core,10,10,1);
+
+	StaticMesh bunny;
+	bunny.LoadMesh("./Models/Bunny.gem",&core);
+	bunny.Scale(50);
 
 	SimpleTimer::Stopwatch timer;
 
@@ -83,13 +89,15 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		
 
 
-		normalsShader->vertexConstBuffers[0].Update("W", &identity);
+		MathLib::Mat4 model = bunny.ModelMatrix();
+		normalsShader->vertexConstBuffers[0].Update("W", &model);
 		normalsShader->vertexConstBuffers[0].Update("VP",&viewProj);
 		core.getCommandList()->SetGraphicsRootConstantBufferView(1, lightsShader->pixelConstBuffers[0].GetGPUAddress()); //Set the graphics root constant buffer view.
 		psoManager->bind(&core, "NormalsPSO"); //Bind the pso.
 		normalsShader->Apply(&core);
 		//simplePlane.Draw(&core);
-		sphereShape.Draw(&core);
+		//sphereShape.Draw(&core);
+		bunny.Draw(&core);
 
 
 		core.FinishFrame();
