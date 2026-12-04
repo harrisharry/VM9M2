@@ -36,7 +36,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,VertexLayoutCashe::GetStaticLayout());
 	psoManager->createPSO(&core, "NormalsPSO", normalsShader->vertexShader,normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
 
-	Plane simplePlane(&core);
+	Square simplePlane(&core);
+
+	Sphere sphereShape(&core,10,10,1);
 
 	SimpleTimer::Stopwatch timer;
 
@@ -86,7 +88,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		core.getCommandList()->SetGraphicsRootConstantBufferView(1, lightsShader->pixelConstBuffers[0].GetGPUAddress()); //Set the graphics root constant buffer view.
 		psoManager->bind(&core, "NormalsPSO"); //Bind the pso.
 		normalsShader->Apply(&core);
-		simplePlane.Draw(&core);
+		//simplePlane.Draw(&core);
+		sphereShape.Draw(&core);
 
 
 		core.FinishFrame();
