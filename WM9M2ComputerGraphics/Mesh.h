@@ -1,9 +1,9 @@
 #pragma once
+#include "Animation.h"
 #include "Core.h"
 #include "Vertex.h"
 #include "VertexLayoutCashe.h"
 #include <vector>
-
 
 class Mesh
 {
@@ -20,6 +20,11 @@ private:
 	{
 		Init(core, &vertices[0], sizeof(STATIC_VERTEX), vertices.size(), &indices[0], indices.size());
 		inputLayoutDesc = VertexLayoutCashe::GetStaticLayout();
+	}
+	void LoadFromVerts(Core* core, std::vector <Animated_Vertex > vertices, std::vector <unsigned int > indices)
+	{
+		Init(core, &vertices[0], sizeof(Animated_Vertex), vertices.size(), &indices[0], indices.size());
+		inputLayoutDesc = VertexLayoutCashe::GetAnimatedLayout();
 	}
 	void Init(Core* core,void* vertices,int vertexSizeInBytes, int numVertices,unsigned int* indices, int numIndices) {
 
@@ -76,6 +81,12 @@ private:
 
 public:
 	Mesh() = default; //Uninitialised.
+	//Load from animated vertices.
+	Mesh(Core* core, std::vector <Animated_Vertex> vertices, std::vector<unsigned int> indicies)
+	{
+		LoadFromVerts(core, vertices, indicies);
+	}
+	//Load from static vertices.
 	Mesh(Core* core, std::vector <STATIC_VERTEX> vertices, std::vector<unsigned int> indicies)
 	{
 		LoadFromVerts(core,vertices,indicies);

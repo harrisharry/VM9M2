@@ -104,6 +104,9 @@
     <ClInclude Include="GEMLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Animation.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="WM9M2ComputerGraphics.rc">
@@ -124,6 +127,9 @@
       <Filter>Resource Files</Filter>
     </Text>
     <Text Include="NormalsVertexShader.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
+    <Text Include="AnimationVertexShader.txt">
       <Filter>Resource Files</Filter>
     </Text>
   </ItemGroup>

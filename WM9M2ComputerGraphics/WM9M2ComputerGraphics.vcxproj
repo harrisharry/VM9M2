@@ -148,6 +148,7 @@
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Animation.h" />
     <ClInclude Include="Barrier.h" />
     <ClInclude Include="Colour.h" />
     <ClInclude Include="ConstantBuffer.h" />
@@ -175,6 +176,7 @@
     <ResourceCompile Include="WM9M2ComputerGraphics.rc" />
   </ItemGroup>
   <ItemGroup>
+    <Text Include="AnimationVertexShader.txt" />
     <Text Include="NormalsPixelShader.txt" />
     <Text Include="NormalsVertexShader.txt" />
     <Text Include="PixelShader.txt" />

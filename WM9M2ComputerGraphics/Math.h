@@ -207,6 +207,26 @@ namespace MathLib {
 			return *this;
 		}
 
+		Mat4 operator* (const Mat4 matrix) {
+			Mat4 ret;
+			ret.m[0] = m[0] * matrix.m[0] + m[1] * matrix.m[4] + m[2] * matrix.m[8] + m[3] * matrix.m[12];
+			ret.m[1] = m[0] * matrix.m[1] + m[1] * matrix.m[5] + m[2] * matrix.m[9] + m[3] * matrix.m[13];
+			ret.m[2] = m[0] * matrix.m[2] + m[1] * matrix.m[6] + m[2] * matrix.m[10] + m[3] * matrix.m[14];
+			ret.m[3] = m[0] * matrix.m[3] + m[1] * matrix.m[7] + m[2] * matrix.m[11] + m[3] * matrix.m[15];
+			ret.m[4] = m[4] * matrix.m[0] + m[5] * matrix.m[4] + m[6] * matrix.m[8] + m[7] * matrix.m[12];
+			ret.m[5] = m[4] * matrix.m[1] + m[5] * matrix.m[5] + m[6] * matrix.m[9] + m[7] * matrix.m[13];
+			ret.m[6] = m[4] * matrix.m[2] + m[5] * matrix.m[6] + m[6] * matrix.m[10] + m[7] * matrix.m[14];
+			ret.m[7] = m[4] * matrix.m[3] + m[5] * matrix.m[7] + m[6] * matrix.m[11] + m[7] * matrix.m[15];
+			ret.m[8] = m[8] * matrix.m[0] + m[9] * matrix.m[4] + m[10] * matrix.m[8] + m[11] * matrix.m[12];
+			ret.m[9] = m[8] * matrix.m[1] + m[9] * matrix.m[5] + m[10] * matrix.m[9] + m[11] * matrix.m[13];
+			ret.m[10] = m[8] * matrix.m[2] + m[9] * matrix.m[6] + m[10] * matrix.m[10] + m[11] * matrix.m[14];
+			ret.m[11] = m[8] * matrix.m[3] + m[9] * matrix.m[7] + m[10] * matrix.m[11] + m[11] * matrix.m[15];
+			ret.m[12] = m[12] * matrix.m[0] + m[13] * matrix.m[4] + m[14] * matrix.m[8] + m[15] * matrix.m[12];
+			ret.m[13] = m[12] * matrix.m[1] + m[13] * matrix.m[5] + m[14] * matrix.m[9] + m[15] * matrix.m[13];
+			ret.m[14] = m[12] * matrix.m[2] + m[13] * matrix.m[6] + m[14] * matrix.m[10] + m[15] * matrix.m[14];
+			ret.m[15] = m[12] * matrix.m[3] + m[13] * matrix.m[7] + m[14] * matrix.m[11] + m[15] * matrix.m[15];
+			return ret;
+		}
 		static Mat4 PrespectiveMatrix(float aspect,float fov /*In degrees*/, float near, float far) {
 			fov = ToRadians(fov);
 			Mat4 matrix;
@@ -267,8 +287,47 @@ namespace MathLib {
 
 			return mat;
 		}
+		/// <summary>
+		/// Converts a Vec3f representing scaling in the X,Y and Z axis in o a matrix to be used in matrix multiplication.
+		/// </summary>
+		/// <param name="scalar">A Vec3f, representing the scaling factors in the x,y and z in the respective vector component. </param>
+		/// <returns>A matrix that represents the rotation of the Vec3f rotation. </returns>
+		static Mat4 Scale(const Vec3f scalar)
+		{
+			Mat4 matrix;
+			matrix[0] *= scalar.x;
+			matrix[5] *= scalar.y;
+			matrix[10] *= scalar.z;
+			
+			return matrix;
+		}
+
+		/// <summary>
+		/// COnverts  a vec representing a translation to a 4x4 matrix..
+		/// </summary>
+		/// <param name="vec">Translation to be represented as a matrix. </param>
+		/// <returns>An identity matrix with the specified translation set.</returns>
+		static Mat4 Translate(const Vec3f vec) {
+			Mat4 matrix;
+
+			matrix[3] += vec.x;
+			matrix[7] += vec.y;
+			matrix[11] += vec.z;
+
+			return matrix;
+		}
+
+		//bool operator==(Mat4 other) {
+		//	for (int i = 0; i < 16; i++) {
+		//		if (m[i] == other[i]) continue;
+		//		return false;
+		//	}
+
+		//	return true;
+		//}
 
 	};
+
 
 	//Representation of a vector.
 	class SphericalCoord
@@ -366,23 +425,37 @@ namespace MathLib {
 		}
 		//Spherical Interpolation.
 		Quaternion Slerp(Quaternion& other, float time) {
-			//Time must be between 0 and 1. Where 0 is the original rotation, 1 is the final rotation.
-			if (time < 0) time = 0;
-			else if (time > 1) time = 1;
 
-			float dotResult = Dot(other);
-			Quaternion interpelated;
+			Quaternion result;
+			//Time must be between 0 and 1. Where 0 is the original rotation, 1 is the final rotation.
+
+			Quaternion nQ1 = this->Normalise();
+			Quaternion nQ2 = other.Normalise();
+			////Clamp time between naught and 1.
+			//if (time < 0) time = 0;
+			//else if (time > 1) time = 1;
+
+			float dotResult = nQ1.Dot(nQ2);
 			if (dotResult < 0) {
 				other *= -1;
 				dotResult = -dotResult;
 			}
-
+			if (dotResult >= 0.999f)
+			{
+				result = *this * (1.0f - time) + other * time;
+				
+				return result.Normalise();
+			}
 			float theta = std::acos(dotResult);
+			float sinTheta = sinf(theta);
 
-			return (*this * (std::sin(theta * (1 - time)) / std::sin(theta))) + (other * (std::sin(theta * time) / std::sin(theta)));
+			//Quaternion q = (*this * (std::sinf(theta * (1 - time)) / std::sin(theta))) + (other * (std::sinf(theta * time) / std::sinf(theta)));
+			result = (*this * (std::sinf(theta * (1 - time)) / sinTheta)) + (other * (sinf(theta * time) / sinTheta));
+			return result;
 		}
 		//Linear Interpolation.
 		Quaternion Lerp(Quaternion& other, float time) {
+
 
 		}
 		float Dot(const Quaternion& other) {
