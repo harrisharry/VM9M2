@@ -11,6 +11,7 @@
 
 #include "Barrier.h"
 #include "Fence.h"
+#include "DescriptorHeap.hpp"
 
 class Core
 {
@@ -42,6 +43,8 @@ public:
 
 
 	ID3D12RootSignature* rootSignature;
+
+	DescriptorHeap* srvHeap;
 
 
 	void Init(HWND hwnd, int _width, int _height);
@@ -116,6 +119,7 @@ public:
 		getCommandList() -> RSSetViewports(1, &viewport);
 		getCommandList() -> RSSetScissorRects(1, &scissorRect);
 		getCommandList() -> SetGraphicsRootSignature(rootSignature);
+		getCommandList() -> SetDescriptorHeaps(1, &srvHeap->heap);
 	}
 	int FrameIndex() {
 		return swapchain->GetCurrentBackBufferIndex();
