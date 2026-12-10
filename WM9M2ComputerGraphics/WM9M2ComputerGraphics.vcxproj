@@ -148,6 +148,7 @@
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AnimatedMesh.h" />
     <ClInclude Include="Animation.h" />
     <ClInclude Include="Barrier.h" />
     <ClInclude Include="Colour.h" />

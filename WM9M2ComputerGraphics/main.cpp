@@ -1,7 +1,8 @@
-#pragma 
+#pragma once
 
 #include "Math.h"
 #include "StaticMesh.h"
+#include "AnimatedMesh.h"
 #include<Windows.h>
 #include "Window.h"
 #include "Core.h"
@@ -12,99 +13,10 @@
 #include "ConstantBuffer.h"
 #include "ShaderManager.h"
 #include "VertexLayoutCashe.h"
+#include "Texture.hpp"
 
 #include "Plane.h"
 
-class AnimatedMesh
-{
-private:
-
-	std::vector<Mesh*> meshes;
-	Animation animation;
-	MathLib::Mat4 modelMatrix;
-
-public:
-	//Test for animation instance
-	AnimationInstance instance;
-
-
-	void LoadMesh(std::string fileName, Core* core) {
-		GEMLoader::GEMModelLoader loader;
-
-		std::vector<GEMLoader::GEMMesh> gemmeshes;
-		GEMLoader::GEMAnimation gemAnimation;
-		loader.load(fileName, gemmeshes, gemAnimation);
-
-		for (int i = 0; i < gemmeshes.size(); i++)
-		{
-			std::vector<Animated_Vertex> vertices;
-			for (int j = 0; j < gemmeshes[i].verticesAnimated.size(); j++)
-			{
-				Animated_Vertex v;
-				memcpy(&v, &gemmeshes[i].verticesAnimated[j], sizeof(Animated_Vertex));
-				vertices.push_back(v);
-			}
-
-			Mesh* mesh = new Mesh(core, vertices, gemmeshes[i].indices);
-			meshes.push_back(mesh);
-		}
-
-		//Load animation data 
-		for (int i = 0; i < gemAnimation.bones.size(); i++)
-		{
-			Bone bone;
-			bone.name = gemAnimation.bones[i].name;
-			memcpy(&bone.offset, &gemAnimation.bones[i].offset, 16 * sizeof(float));
-			bone.parentIndex = gemAnimation.bones[i].parentIndex;
-			animation.skeleton.bones.push_back(bone); //Add the newly created bones to the
-		}
-		for (int i = 0; i < gemAnimation.animations.size(); i++)
-		{
-			std::string name = gemAnimation.animations[i].name;
-			AnimationSequence aseq;
-			aseq.ticksPerSecond = gemAnimation.animations[i].ticksPerSecond;
-			for (int n = 0; n < gemAnimation.animations[i].frames.size(); n++)
-			{
-				AnimationFrame frame;
-				for (int index = 0; index < gemAnimation.animations[i].frames[n].positions.size(); index++)
-				{
-					MathLib::Vec3f p;
-					MathLib::Quaternion q;
-					MathLib::Vec3f s;
-					memcpy(&p, &gemAnimation.animations[i].frames[n].positions[index], sizeof(MathLib::Vec3f));
-					frame.positions.push_back(p);
-					memcpy(&q, &gemAnimation.animations[i].frames[n].rotations[index], sizeof(MathLib::Quaternion));
-					frame.rotations.push_back(q);
-					memcpy(&s, &gemAnimation.animations[i].frames[n].scales[index], sizeof(MathLib::Vec3f));
-					frame.scales.push_back(s);
-				}
-				aseq.frames.push_back(frame);
-			}
-			animation.animations.insert({ name, aseq });
-		}
-
-		instance.animation = &animation;
-		
-	}
-
-
-
-	void Draw(Core* core) {
-		for (int i = 0; i < meshes.size(); i++)
-		{
-			meshes[i]->Draw(core);
-		}
-	}
-
-	void Scale(float scale = 1)
-	{
-		modelMatrix.Scale(scale);
-	}
-	MathLib::Mat4 ModelMatrix() {
-		return modelMatrix;
-	}
-
-};
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	PSTR lpCmdLine, int nCmdShow)
@@ -132,12 +44,16 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	//psoManager->createPSO(&core, "NormalsPSO", normalsShader->vertexShader,normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
 	psoManager->createPSO(&core, "AnimationPSO", animationShader->vertexShader, animationShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 
+	TextureManager* textureManager = new TextureManager(&core);
+	textureManager->SetBindPoints(animationShader->GetTextureBPReflection(&core));
+
+
 	StaticMesh bunny;
 	bunny.LoadMesh("./Models/Bunny.gem",&core);
 	bunny.Scale(50);
 
 	AnimatedMesh tRex;
-	tRex.LoadMesh("./Models/TRex.gem", &core);
+	tRex.LoadMesh("./Models/TRex.gem", &core, textureManager);
 	tRex.Scale(0.01);
 
 	SimpleTimer::Stopwatch timer;

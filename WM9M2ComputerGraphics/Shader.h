@@ -107,6 +107,26 @@ public:
 		}
 
 	}
+	std::map<std::string, int > GetTextureBPReflection(Core* core)
+	{
+		ID3D12ShaderReflection* reflection;
+		D3DReflect(vertexShader->GetBufferPointer(), vertexShader->GetBufferSize(), IID_PPV_ARGS(&reflection));
+		D3D12_SHADER_DESC desc;
+		reflection->GetDesc(&desc);
+
+		std::map<std::string, int > textureBindPoints;
+
+		for (int i = 0; i < desc.BoundResources; i++)
+		{
+			D3D12_SHADER_INPUT_BIND_DESC bindDesc;
+			reflection -> GetResourceBindingDesc(i, &bindDesc);
+			if (bindDesc.Type == D3D_SIT_TEXTURE)
+			{
+				textureBindPoints.insert({ bindDesc.Name , bindDesc.BindPoint });
+			}
+		}
+		return textureBindPoints;
+	}
 	void Apply(Core* core) {
 		for (int i = 0; i < vertexConstBuffers.size(); i++)
 		{

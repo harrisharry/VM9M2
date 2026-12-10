@@ -107,6 +107,18 @@
     <ClInclude Include="Animation.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="DescriptorHeap.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="stb_image.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Texture.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AnimatedMesh.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="WM9M2ComputerGraphics.rc">
@@ -130,6 +142,12 @@
       <Filter>Resource Files</Filter>
     </Text>
     <Text Include="AnimationVertexShader.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
+    <Text Include="ATPixelShader.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
+    <Text Include="ATVetexShader.txt">
       <Filter>Resource Files</Filter>
     </Text>
   </ItemGroup>

@@ -225,7 +225,7 @@ void Core::Init(HWND hwnd, int _width, int _height) {
 	device -> CreateRootSignature(0, serialized -> GetBufferPointer(), serialized -> GetBufferSize(), IID_PPV_ARGS(&rootSignature));
 	serialized -> Release();
 
-	
+	srvHeap = new DescriptorHeap;
 	srvHeap->Init(device,16384);
 
 }
