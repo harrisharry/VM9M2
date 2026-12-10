@@ -38,16 +38,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	//Shader* normalsShader = shaderManager->HandleShaderCreation("NormalsShader","./NormalsVertexShader.txt", "./NormalsPixelShader.txt");
 	//Different pixel shader to the normalsShader, but the pixel shader still outputs the normal of the object.
 	Shader* animationShader = shaderManager->HandleShaderCreation("AnimationShader", "./AnimationVertexShader.txt","./NormalsPixelShader.txt");
-	Shader* ATShader = shaderManager->HandleShaderCreation("AnimationTextureShader", "./ATVetexShader.txt", "./ATPixelShader.txt");
 	//PSOs creation
 	PSOManager* psoManager = new PSOManager();
 	//psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,VertexLayoutCashe::GetStaticLayout());
 	//psoManager->createPSO(&core, "NormalsPSO", normalsShader->vertexShader,normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
 	psoManager->createPSO(&core, "AnimationPSO", animationShader->vertexShader, animationShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
-	psoManager->createPSO(&core, "AnimationTexturePSO", ATShader->vertexShader, ATShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 
 	TextureManager* textureManager = new TextureManager(&core);
-	textureManager->SetBindPoints(ATShader->GetTextureBPReflection(&core));
+	textureManager->SetBindPoints(animationShader->GetTextureBPReflection(&core));
 
 
 	StaticMesh bunny;
@@ -115,12 +113,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 			//instance.Update("Run", deltaTime);
 			tRex.instance.Update("Run",deltaTime);
 			MathLib::Mat4 model = tRex.ModelMatrix();
-			ATShader->vertexConstBuffers[0].Update("W", &model);
-			ATShader->vertexConstBuffers[0].Update("VP", &viewProj);
-			ATShader->vertexConstBuffers[0].Update("bones", tRex.instance.matrices);
-			textureManager->UpdateTexturePS("tex", textureManager->CreateTexture(tRex.GetTextureFileNames()[0])->heapOffset);
-			psoManager->bind(&core, "AnimationTexturePSO");
-			ATShader->Apply(&core);
+			animationShader->vertexConstBuffers[0].Update("W", &model);
+			animationShader->vertexConstBuffers[0].Update("VP", &viewProj);
+			animationShader->vertexConstBuffers[0].Update("bones", tRex.instance.matrices);
+			psoManager->bind(&core, "AnimationPSO");
+			animationShader->Apply(&core);
 			tRex.Draw(&core);
 
 		}

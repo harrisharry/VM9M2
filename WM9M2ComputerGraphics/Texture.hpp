@@ -24,10 +24,7 @@ public:
 		width = w;
 		height = h;
 		channels = c;
-
-		int dataSize = width * height * channels;
-		texels = new unsigned char[dataSize];
-		memcpy(texels, t, dataSize);
+		texels = t;
 	}
 };
 
@@ -100,7 +97,7 @@ private:
 		TextureData textureData;
 		std::string projectFilename = "./" + filename; //Add a dot so it always finds it in the directory.
 		unsigned char* texels = stbi_load(projectFilename.c_str(), &width, &height, &channels, 0);
-		if (channels == 3 ) {
+		if (channels == 3 || channels == 4) {
 			channels = 4;
 			unsigned char* texelsWithAlpha = new unsigned char[width * height * channels];
 			for (int i = 0; i < (width * height); i++) {
@@ -115,7 +112,6 @@ private:
 		}
 		else {
 			// Initialize texture using width, height, channels, and texels
-			textureData = TextureData(width, height, channels,texels);
 		}
 		stbi_image_free(texels);
 
