@@ -110,7 +110,7 @@ public:
 	std::map<std::string, int > GetTextureBPReflection(Core* core)
 	{
 		ID3D12ShaderReflection* reflection;
-		D3DReflect(vertexShader->GetBufferPointer(), vertexShader->GetBufferSize(), IID_PPV_ARGS(&reflection));
+		D3DReflect(pixelShader->GetBufferPointer(), pixelShader->GetBufferSize(), IID_PPV_ARGS(&reflection));
 		D3D12_SHADER_DESC desc;
 		reflection->GetDesc(&desc);
 

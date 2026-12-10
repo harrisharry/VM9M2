@@ -107,4 +107,7 @@ public:
 		return modelMatrix;
 	}
 
+	std::vector<std::string> GetTextureFileNames() {
+		return textureFiles;
+	}
 };
