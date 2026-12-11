@@ -6,7 +6,7 @@
 class Camera
 {
 private:
-	float _near = 0.001;
+	float _near = 0.1;
 	float _far = 10000;
 	float _FOV = 90.0f;
 	float aspectRatio = 1;
@@ -28,7 +28,9 @@ public:
 		MathLib::Mat4 viewMatrix;
 
 		MathLib::Vec3f position = _worldPosiion;
-		MathLib::Vec3f viewDir = (forward - position).normalize(); //Calculate the direction the camera is looking at.
+		//MathLib::Vec3f viewDir = (forward - position).normalize(); //Calculate the direction the camera is looking at.
+		MathLib::Vec3f viewDir = forward;
+		viewDir = viewDir.normalize();
 		MathLib::Vec3f rightVector = MathLib::Cross(up,viewDir).normalize();
 		MathLib::Vec3f upPrime = MathLib::Cross(viewDir,rightVector).normalize();
 

@@ -36,14 +36,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	
 	//Create the neccesary shader.
 	//Shader* lightsShader = shaderManager->HandleShaderCreation("LightsShader", "./vertexShader.txt", "./PulsingPixelShader.txt");
-	//Shader* normalsShader = shaderManager->HandleShaderCreation("NormalsShader","./NormalsVertexShader.txt", "./NormalsPixelShader.txt");
+	Shader* normalsShader = shaderManager->HandleShaderCreation("NormalsShader","./NormalsVertexShader.txt", "./NormalsPixelShader.txt");
 	//Different pixel shader to the normalsShader, but the pixel shader still outputs the normal of the object.
 	Shader* animationShader = shaderManager->HandleShaderCreation("AnimationShader", "./AnimationVertexShader.txt","./NormalsPixelShader.txt");
 	Shader* ATShader = shaderManager->HandleShaderCreation("AnimationTextureShader", "./ATVetexShader.txt", "./ATPixelShader.txt");
 	//PSOs creation
 	PSOManager* psoManager = new PSOManager();
 	//psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,VertexLayoutCashe::GetStaticLayout());
-	//psoManager->createPSO(&core, "NormalsPSO", normalsShader->vertexShader,normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
+	psoManager->createPSO(&core, "NormalsPSO", normalsShader->vertexShader,normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
 	psoManager->createPSO(&core, "AnimationPSO", animationShader->vertexShader, animationShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 	psoManager->createPSO(&core, "AnimationTexturePSO", ATShader->vertexShader, ATShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 
@@ -59,6 +59,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	tRex.LoadMesh("./Models/TRex.gem", &core, textureManager);
 	tRex.Scale(0.01);
 
+	StaticMesh tree;
+	tree.LoadMesh("./Models/acacia_003.gem",&core);
+
+
 	SimpleTimer::Stopwatch timer;
 
 	ConstantData dataStruct;
@@ -70,7 +74,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	//AnimationInstance instance = tRex.instance;
 
 	Camera mainCamera;
-
 
 
 	while (true) {
@@ -106,6 +109,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		{
 			mainCamera._worldPosiion += MathLib::Vec3f(0, 1, 0) * speed * deltaTime;
 		}
+		if (win.keys[VK_CONTROL] == 1) {
+			mainCamera._worldPosiion += MathLib::Vec3f(0, -1, 0) * speed * deltaTime;
+		}
 		//mainCamera._worldPosiion = MathLib::Vec3f(11 * std::cos(totalTime), 5, 11 * std::sinf(totalTime));
 
 		MathLib::Mat4 perspectiveProj = mainCamera.CaculatePerpectiveMatrix();
@@ -118,22 +124,27 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		
 
 
-		//MathLib::Mat4 model = bunny.ModelMatrix();
+
+
+
+		//MathLib::Mat4 model = tRex.ModelMatrix();
+		//model.Translate(MathLib::Vec3f(0, 0, -5));
 		//normalsShader->vertexConstBuffers[0].Update("W", &model);
-		//normalsShader->vertexConstBuffers[0].Update("VP",&viewProj);
-		//psoManager->bind(&core, "NormalsPSO"); //Bind the pso.
+		//normalsShader->vertexConstBuffers[0].Update("VP", &viewProj);
+		//psoManager->bind(&core, "NormalsPSO");
 		//normalsShader->Apply(&core);
-		//simplePlane.Draw(&core);
-		//sphereShape.Draw(&core);
-		//bunny.Draw(&core);
+		//tRex.Draw(&core);
+
 
 		{
+			MathLib::Mat4 identity[256]; //Temporary.
 			//instance.Update("Run", deltaTime);
-			tRex.instance.Update("Run",deltaTime);
+			tRex.instance.Update("Run", deltaTime);
 			MathLib::Mat4 model = tRex.ModelMatrix();
 			ATShader->vertexConstBuffers[0].Update("W", &model);
 			ATShader->vertexConstBuffers[0].Update("VP", &viewProj);
-			ATShader->vertexConstBuffers[0].Update("bones", tRex.instance.matrices);
+			ATShader->vertexConstBuffers[0].Update("bones", identity);
+			//ATShader->vertexConstBuffers[0].Update("bones", tRex.instance.matrices);
 			textureManager->UpdateTexturePS("tex", textureManager->CreateTexture(tRex.GetTextureFileNames()[0])->heapOffset);
 			psoManager->bind(&core, "AnimationTexturePSO");
 			ATShader->Apply(&core);

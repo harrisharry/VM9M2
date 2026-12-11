@@ -16,12 +16,12 @@ private:
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc;
 	unsigned int numMeshIndices;
 
-	void LoadFromVerts(Core* core, std::vector <STATIC_VERTEX > vertices, std::vector <unsigned int > indices)
+	void LoadFromVerts(Core* core, std::vector <STATIC_VERTEX> vertices, std::vector <unsigned int> indices)
 	{
 		Init(core, &vertices[0], sizeof(STATIC_VERTEX), vertices.size(), &indices[0], indices.size());
 		inputLayoutDesc = VertexLayoutCashe::GetStaticLayout();
 	}
-	void LoadFromVerts(Core* core, std::vector <Animated_Vertex > vertices, std::vector <unsigned int > indices)
+	void LoadFromVerts(Core* core, std::vector <Animated_Vertex> vertices, std::vector <unsigned int > indices)
 	{
 		Init(core, &vertices[0], sizeof(Animated_Vertex), vertices.size(), &indices[0], indices.size());
 		inputLayoutDesc = VertexLayoutCashe::GetAnimatedLayout();

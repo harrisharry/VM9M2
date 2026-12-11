@@ -25,7 +25,6 @@ public:
 
 	void LoadMesh(std::string fileName, Core* core, TextureManager* manager) {
 		GEMLoader::GEMModelLoader loader;
-
 		std::vector<GEMLoader::GEMMesh> gemmeshes;
 		GEMLoader::GEMAnimation gemAnimation;
 
@@ -47,7 +46,6 @@ public:
 			textureFiles.emplace_back(gemmeshes[i].material.find("albedo").getValue());
 			//Load the textures.
 			texture = manager->CreateTexture(textureFiles[0]);
-
 			Mesh* mesh = new Mesh(core, vertices, gemmeshes[i].indices);
 			meshes.push_back(mesh);
 		}
