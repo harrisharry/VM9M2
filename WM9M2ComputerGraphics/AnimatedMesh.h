@@ -36,6 +36,8 @@ public:
 			std::vector<Animated_Vertex> vertices;
 			for (int j = 0; j < gemmeshes[i].verticesAnimated.size(); j++)
 			{
+				GEMLoader::GEMAnimatedVertex gemV = gemmeshes[i].verticesAnimated[j];
+				
 				Animated_Vertex v;
 				memcpy(&v, &gemmeshes[i].verticesAnimated[j], sizeof(Animated_Vertex));
 				vertices.push_back(v);

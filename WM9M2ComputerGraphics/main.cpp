@@ -72,37 +72,47 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Camera mainCamera;
 
 
+
 	while (true) {
-
-		mainCamera._worldPosiion = MathLib::Vec3f(11 * std::cos(totalTime),5,11 * std::sinf(totalTime));
-
-		MathLib::Mat4 perspectiveProj = mainCamera.CaculatePerpectiveMatrix();
-		MathLib::Mat4 viewMatrix = mainCamera.CalcualteViewMatrix();
-
-		MathLib::Mat4 viewProj = perspectiveProj * viewMatrix;
 
 
 		timer.Stop();
 		deltaTime = timer.GetStopwatchSeconds();
 		totalTime += deltaTime;
 		timer.Start();
-		//for (int i = 0; i < 4; i++)
-		//{
-		//	float angle = dataStruct.time + (i * M_PI / 2.0f);
-		//	dataStruct.lights[i] = MathLib::Vec4f(win._width / 2.0f + (cosf(angle) * (win._width * 0.3f)),
-		//		win._height / 2.0f + (sinf(angle) * (win._height * 0.3f)),
-		//		0, 0);
-		//}
 
 
 
 		core.BeginFrame();
 		win.ProcessMessages();
+		float speed = 2.0f;
 		if (win.keys[VK_ESCAPE] == 1)
 		{
 			break;
 		}
-		//tri.draw(&core, &constBufferCPU);
+		if (win.keys[87] == 1) { //If the w key is pressed.
+			mainCamera._worldPosiion += MathLib::Vec3f(0, 0, 1) * speed * deltaTime;
+		}
+		if (win.keys[83] == 1) { //If the s key is pressed.
+			mainCamera._worldPosiion += MathLib::Vec3f(0, 0, -1) * speed *deltaTime;
+		}
+		if (win.keys[65] == 1) { //If the a key is pressed.
+			mainCamera._worldPosiion += MathLib::Vec3f(1, 0, 0) * speed *deltaTime;
+		}
+		if (win.keys[68] == 1) { //If the d key is pressed.
+			mainCamera._worldPosiion += MathLib::Vec3f(-1, 0, 0) * speed * deltaTime;
+		}
+		if (win.keys[VK_SPACE] == 1) //If the space bar is pressed
+		{
+			mainCamera._worldPosiion += MathLib::Vec3f(0, 1, 0) * speed * deltaTime;
+		}
+		//mainCamera._worldPosiion = MathLib::Vec3f(11 * std::cos(totalTime), 5, 11 * std::sinf(totalTime));
+
+		MathLib::Mat4 perspectiveProj = mainCamera.CaculatePerpectiveMatrix();
+		MathLib::Mat4 viewMatrix = mainCamera.CalcualteViewMatrix();
+
+		MathLib::Mat4 viewProj = perspectiveProj * viewMatrix;
+
 		
 		core.BeginRenderPass();
 		

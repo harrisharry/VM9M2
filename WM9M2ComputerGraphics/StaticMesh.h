@@ -26,7 +26,6 @@ public:
 			{
 				STATIC_VERTEX v;
 				memcpy(&v, &gemmeshes[i].verticesStatic[j], sizeof(STATIC_VERTEX));
-				v.normal = MathLib::Vec3f(0, 1, 0);
 				vertices.push_back(v);
 			}
 
