@@ -16,6 +16,7 @@
 #include "Texture.hpp"
 
 #include "Plane.h"
+#include "Camera.hpp"
 
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
@@ -67,13 +68,18 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	timer.Start();
 	float deltaTime = 0;
 	//AnimationInstance instance = tRex.instance;
+
+	Camera mainCamera;
+
+
 	while (true) {
 
-		MathLib::Vec3f fromPos = MathLib::Vec3f(11 * std::cos(totalTime),5,11 * std::sinf(totalTime));
-		MathLib::Mat4 lookAt = MathLib::Mat4::LookAt(fromPos, MathLib::Vec3f(0,1,0), MathLib::Vec3f(0,1,0));
-		MathLib::Mat4 perspectiveMat = MathLib::Mat4::PrespectiveMatrix(1024 / 1024, 90.0f, 0.01, 10000);
-		//MathLib::Mat4 viewProj = lookAt.mul(perspectiveMat);
-		MathLib::Mat4 viewProj = perspectiveMat.mul(lookAt);
+		mainCamera._worldPosiion = MathLib::Vec3f(11 * std::cos(totalTime),5,11 * std::sinf(totalTime));
+
+		MathLib::Mat4 perspectiveProj = mainCamera.CaculatePerpectiveMatrix();
+		MathLib::Mat4 viewMatrix = mainCamera.CalcualteViewMatrix();
+
+		MathLib::Mat4 viewProj = perspectiveProj * viewMatrix;
 
 
 		timer.Stop();
