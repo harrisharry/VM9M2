@@ -37,7 +37,6 @@ class Plane : public Shape
 {
 protected:
 
-	Mesh* mesh;
 public:
 
 	std::vector<STATIC_VERTEX> vertices;

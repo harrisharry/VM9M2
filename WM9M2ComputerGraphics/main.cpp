@@ -94,6 +94,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	TextureManager* textureManager = new TextureManager(&core);
 	textureManager->SetBindPoints(ATShader->GetTextureBPReflection(&core));
 
+	std::vector<Engine::GameObject> gameObjects;
 
 	StaticMesh bunny;
 	bunny.LoadMesh("./Models/Bunny.gem",&core);
@@ -118,12 +119,16 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	//AnimationInstance instance = tRex.instance;
 	
 	Camera mainCamera;
-
+	mainCamera._worldPosiion = MathLib::Vec3f(0, 5, -10);
 
 	Material mat1;
 	mat1.psoName = "AnimationTexturePSO";
 	mat1.shader = ATShader;
 	Engine::GameObject player("Player",tRex, &mat1);
+	gameObjects.emplace_back(player);
+
+
+	Plane* floor = new Plane(&core);
 
 	while (true) {
 
@@ -183,25 +188,36 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		//	ATShader->vertexConstBuffers[0].Update("bones", tRex->instance.matrices);
 		//	textureManager->UpdateTexturePS("tex", textureManager->CreateTexture(tRex->GetTextureFileNames()[0])->heapOffset);
 		//	psoManager->bind(&core, "AnimationTexturePSO");
+		// 
 		//	ATShader->Apply(&core);
 		//	tRex->Draw(&core);
 
 		//}
 
-		player.GetMesh()->instance.Update("Run", deltaTime); //Update the animation in the gameobject.
-		//	---- TODO: Create a Transform class that stores a gameobjects world position, its scale, rotation. Build the model matrix from this instead.
-		MathLib::Mat4 modelMatrix = player.GetMesh()->ModelMatrix(); //Get the objects model matrix. This should really be created via the objects transform component. 
+		MathLib::Mat4 modelMatrix;
+		normalsShader->vertexConstBuffers[0].Update("W", &modelMatrix);
+		normalsShader->vertexConstBuffers[0].Update("VP", &viewProj);
+		psoManager->bind(&core,"NormalsPSO");
+		normalsShader->Apply(&core);
+		floor->Draw(&core);
 		
-		//Update constant buffers corrisponding to the object.
-		player.GetMat()->shader->vertexConstBuffers[0].Update("W", &modelMatrix); //Upload model matrix to const buffer.
-		player.GetMat()->shader->vertexConstBuffers[0].Update("VP", &viewProj);//Upload the projection * model matrix.
 
-		// ----- TODO: Create a AnimationPlayer / AnimationFSM to play animations. Then that AnimationPlayer will provide what matrices should be used to transform the mesh into its animation.
-		player.GetMat()->shader->vertexConstBuffers[0].Update("bones", player.GetMesh()->instance.matrices); //Load the matrices for current animation to be played.
-		textureManager->UpdateTexturePS("tex",textureManager->CreateTexture(player.GetMesh()->GetTextureFileNames()[0])->heapOffset);
-		psoManager->bind(&core,player.GetMat()->psoName);
-		player.GetMat()->shader->Apply(&core);
-		player.Draw(&core);
+		//
+		//player.GetMesh()->instance.Update("Run", deltaTime); //Update the animation in the gameobject.
+		////	---- TODO: Create a Transform class that stores a gameobjects world position, its scale, rotation. Build the model matrix from this instead.
+		//modelMatrix = player.GetMesh()->ModelMatrix(); //Get the objects model matrix. This should really be created via the objects transform component. 
+		//
+		////Update constant buffers corrisponding to the object.
+		//player.GetMat()->shader->vertexConstBuffers[0].Update("W", &modelMatrix); //Upload model matrix to const buffer.
+		//player.GetMat()->shader->vertexConstBuffers[0].Update("VP", &viewProj);//Upload the projection * model matrix.
+
+		//// ----- TODO: Create a AnimationPlayer / AnimationFSM to play animations. Then that AnimationPlayer will provide what matrices should be used to transform the mesh into its animation.
+		//player.GetMat()->shader->vertexConstBuffers[0].Update("bones", player.GetMesh()->instance.matrices); //Load the matrices for current animation to be played.
+		//textureManager->UpdateTexturePS("tex",textureManager->CreateTexture(player.GetMesh()->GetTextureFileNames()[0])->heapOffset);
+		//psoManager->bind(&core,player.GetMat()->psoName);
+		//player.GetMat()->shader->Apply(&core);
+		//player.Draw(&core);
+		
 
 
 		core.FinishFrame();
@@ -212,4 +228,4 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 	win.mouseState->delta = MathLib::Vec3f(0,0,0);
 
-}
+} 
