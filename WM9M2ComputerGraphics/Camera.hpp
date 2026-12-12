@@ -77,6 +77,12 @@ public:
 		MathLib::Vec3f rightVec = MathLib::Cross(up, forward);
 		_worldPosiion = _worldPosiion + rightVec * Speed() * deltaTime;
 	}
+	void MoveCameraUp(float deltaTime) {
+		_worldPosiion = _worldPosiion + up * Speed() * deltaTime;
+	}
+	void MoveCameraDown(float deltaTime) {
+		_worldPosiion = _worldPosiion -  up * Speed() * deltaTime;
+	}
 
 
 
