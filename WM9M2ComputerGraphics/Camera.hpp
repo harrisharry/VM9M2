@@ -13,6 +13,13 @@ private:
 	float _speed = 5.0f;
 	MathLib::Vec3f forward = MathLib::Vec3f(0,0,1); //Looking into the positive z axis.
 	MathLib::Vec3f up = MathLib::Vec3f(0,1,0); //Up vector is in the positive y direction.
+
+
+	//Cameracontrols
+	float totalXRotation = 0.0f;
+	float maxXRotation = 75.0f; //Degrees. Should not exceed this value.
+
+
 public:
 	MathLib::Vec3f _worldPosiion = MathLib::Vec3f(0.0f,0.0f,0.0f);
 	MathLib::Quaternion _rotation; //Encodes the cameras entire rotation.
@@ -85,11 +92,28 @@ public:
 	}
 
 
+	bool CheckXRotationClamped() {
+		if (totalXRotation >= maxXRotation) { //If the total rotation is greater than max degrees (45).
+			totalXRotation = maxXRotation; //Clamp the totalXRotation of the camera to that max.
+			return true;
+		}
+		else if (totalXRotation <= -maxXRotation) { //Else if the total rotation is less than the negative max rotation in degrees.
+			totalXRotation = -maxXRotation; //Clamp the totalXRotation of the camera to that -max.
+			return true;
+		}
 
+		return false; //Didnt get clamped.
+	}
 	void RotateCamera(MathLib::Vec3f rotation) {
 		
+		totalXRotation += rotation.x;
+		MathLib::Quaternion xRotation;
+
+		if (!CheckXRotationClamped()) { //If it wasnt clamped, then we can rotate more. Else, dont rotate.
+			xRotation = MathLib::Quaternion(MathLib::Vec3f(MathLib::ToRadians(rotation.x), 0, 0));
+		}
+		
 		forward = MathLib::Vec3f(0,0,1);
-		MathLib::Quaternion xRotation(MathLib::Vec3f(MathLib::ToRadians(rotation.x),0,0));
 		MathLib::Quaternion yRotation(MathLib::Vec3f(0,MathLib::ToRadians(rotation.y),0));
 
 		_rotation = yRotation * _rotation * xRotation;

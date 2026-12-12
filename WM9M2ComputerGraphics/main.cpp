@@ -18,6 +18,53 @@
 #include "Plane.h"
 #include "Camera.hpp"
 
+void HandleCameraControls(Camera& mainCamera,Window win, float deltaTime) {
+
+	//Test camera rotation.
+		if (win.keys[VK_LEFT] == 1) {
+			
+			mainCamera.RotateCamera(MathLib::Vec3f(0,-(45 * deltaTime * mainCamera.Speed()), 0));
+		}
+		if (win.keys[VK_RIGHT] == 1) {
+			mainCamera.RotateCamera(MathLib::Vec3f(0, 45 * deltaTime * mainCamera.Speed(), 0));
+		}
+		if (win.keys[VK_UP] == 1) {
+			mainCamera.RotateCamera(MathLib::Vec3f(-45 * deltaTime * mainCamera.Speed(), 0, 0));
+		}
+		if (win.keys[VK_DOWN] == 1) {
+			mainCamera.RotateCamera(MathLib::Vec3f(45 * deltaTime * mainCamera.Speed(), 0, 0));
+		}
+
+	//NOTE: Tried to use mouse delta but because the screen is small, and the mouse can go out of window, it isnt very intuitive.
+	//if (win.mouseState->delta.x > 25) {
+	//	mainCamera.RotateCamera(MathLib::Vec3f(0, -(45 * deltaTime * mainCamera.Speed()), 0));
+	//}
+	//else if (win.mouseState->delta.x < -25) {
+
+	//	mainCamera.RotateCamera(MathLib::Vec3f(0, 45 * deltaTime * mainCamera.Speed(), 0));
+	//}
+
+
+	if (win.keys[87] == 1) { //If the w key is pressed.
+		mainCamera.MoveCameraForward(deltaTime);
+	}
+	if (win.keys[83] == 1) { //If the s key is pressed.
+		mainCamera.MoveCameraBackward(deltaTime);
+	}
+	if (win.keys[65] == 1) { //If the a key is pressed.
+		mainCamera.MoveCameraLeft(deltaTime);
+	}
+	if (win.keys[68] == 1) { //If the d key is pressed.
+		mainCamera.MoveCameraRight(deltaTime);
+	}
+	if (win.keys[VK_SPACE] == 1) //If the space bar is pressed
+	{
+		mainCamera.MoveCameraUp(deltaTime);
+	}
+	if (win.keys[VK_CONTROL] == 1) {
+		mainCamera.MoveCameraDown(deltaTime);
+	}
+}
 
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
@@ -28,11 +75,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 	Core core;
 	core.Init(win.hwnd,win._width,win._height);
-
-
-
-	ScreenSpaceTriangle triangleData; //Triangle data we want to draw.
-	triangleData.create(&core);
 
 	ShaderManager* shaderManager = new ShaderManager(&core);
 	
@@ -96,35 +138,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 			break;
 		}
 
-
-
-		//Test camera rotation.
-		if (win.keys[VK_LEFT] == 1) {
-			mainCamera.RotateCamera(MathLib::Vec3f(0,-(45 * deltaTime * mainCamera.Speed()), 0));
-		}
-		if (win.keys[VK_RIGHT] == 1) {
-			mainCamera.RotateCamera(MathLib::Vec3f(0, 45 * deltaTime * mainCamera.Speed(), 0));
-		}
-		
-		if (win.keys[87] == 1) { //If the w key is pressed.
-			mainCamera.MoveCameraForward(deltaTime);
-		}
-		if (win.keys[83] == 1) { //If the s key is pressed.
-			mainCamera.MoveCameraBackward(deltaTime);
-		}
-		if (win.keys[65] == 1) { //If the a key is pressed.
-			mainCamera.MoveCameraLeft(deltaTime);
-		}
-		if (win.keys[68] == 1) { //If the d key is pressed.
-			mainCamera.MoveCameraRight(deltaTime);
-		}
-		if (win.keys[VK_SPACE] == 1) //If the space bar is pressed
-		{
-			mainCamera.MoveCameraUp(deltaTime);
-		}
-		if (win.keys[VK_CONTROL] == 1) {
-			mainCamera.MoveCameraDown(deltaTime);
-		}
+		HandleCameraControls(mainCamera,win,deltaTime);
 
 
 		//mainCamera._worldPosiion = MathLib::Vec3f(11 * std::cos(totalTime), 5, 11 * std::sinf(totalTime));
@@ -149,6 +163,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		//psoManager->bind(&core, "NormalsPSO");
 		//normalsShader->Apply(&core);
 		//tRex.Draw(&core);
+		
 
 
 		{
@@ -172,5 +187,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		timer.Stop();
 	}
 	core.flushGraphicsQueue();
+
+	win.mouseState->delta = MathLib::Vec3f(0,0,0);
 
 }
