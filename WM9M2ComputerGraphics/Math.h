@@ -404,6 +404,17 @@ namespace MathLib {
 			c = cValue;
 			d = dScalarValue;
 		}
+		Quaternion Normalise() {
+
+			float mag = Magnitude();
+			Quaternion result;
+			result.d = d / mag;
+			result.a = a / mag;
+			result.b = b / mag;
+			result.c = c / mag;
+
+			return result;
+		}
 		//https://www.youtube.com/watch?v=bKd2lPjl92c Time stamp: 9:49
 		/// <summary>
 		/// Constructs a quaternion based on a Vec3f, representing axis and corresponding angle rotation for that axis in radians.
@@ -415,6 +426,12 @@ namespace MathLib {
 			Quaternion qGamma(0,0,std::sin(v.z * .5f), std::cos(v.z * .5f));
 
 			*this = qAlpha * qBeta * qGamma;
+		}
+		Vec3f RotateVector(const Vec3f& v)  {
+			Quaternion qVector(v.x,v.y,v.z,0); //Vector in form of a pure quaternion.
+			Quaternion result = *this * qVector * this->Conjugate();
+			
+			return Vec3f(result.a,result.b, result.c);
 		}
 
 		float Magnitude() {
@@ -445,17 +462,6 @@ namespace MathLib {
 			float magnitude = Magnitude();
 
 			return conjugate / Sqr(magnitude);
-		}
-		Quaternion Normalise() {
-
-			float mag = Magnitude();
-			Quaternion result;
-			result.d = d / mag;
-			result.a = a / mag;
-			result.b = b / mag;
-			result.c = c / mag;
-
-			return result;
 		}
 		/// <summary>
 		/// Vector representing rotation in each axis. Given rotation in radians.

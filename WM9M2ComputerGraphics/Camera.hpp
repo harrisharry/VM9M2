@@ -10,11 +10,12 @@ private:
 	float _far = 10000;
 	float _FOV = 90.0f;
 	float aspectRatio = 1;
+	float _speed = 5.0f;
 	MathLib::Vec3f forward = MathLib::Vec3f(0,0,1); //Looking into the positive z axis.
 	MathLib::Vec3f up = MathLib::Vec3f(0,1,0); //Up vector is in the positive y direction.
 public:
 	MathLib::Vec3f _worldPosiion = MathLib::Vec3f(0.0f,0.0f,0.0f);
-	MathLib::Quaternion rotation;
+	MathLib::Quaternion _rotation; //Encodes the cameras entire rotation.
 	
 
 	Camera() = default;
@@ -60,11 +61,38 @@ public:
 	}
 
 
-
-	void RotateCamera(MathLib::Vec3f rotation) {
-		
+	//Move the camera bsed on  its forward direction depending on the direction the player wants to go.
+	//Results in camera movement relative to the cameras looking direction, not the global axis.
+	void MoveCameraForward(float deltaTime) {
+		_worldPosiion = _worldPosiion + forward * Speed() * deltaTime;
+	}
+	void MoveCameraBackward(float deltaTime) {
+		_worldPosiion = _worldPosiion - forward * Speed() * deltaTime;
+	}
+	void MoveCameraLeft(float deltaTime) {
+		MathLib::Vec3f rightVec = MathLib::Cross(forward,up);
+		_worldPosiion = _worldPosiion + rightVec * Speed() * deltaTime;
+	}
+	void MoveCameraRight(float deltaTime) {
+		MathLib::Vec3f rightVec = MathLib::Cross(up, forward);
+		_worldPosiion = _worldPosiion + rightVec * Speed() * deltaTime;
 	}
 
 
+
+	void RotateCamera(MathLib::Vec3f rotation) {
+		
+		forward = MathLib::Vec3f(0,0,1);
+		MathLib::Quaternion xRotation(MathLib::Vec3f(MathLib::ToRadians(rotation.x),0,0));
+		MathLib::Quaternion yRotation(MathLib::Vec3f(0,MathLib::ToRadians(rotation.y),0));
+
+		_rotation = yRotation * _rotation * xRotation;
+		_rotation = _rotation.Normalise();
+		forward = _rotation.RotateVector(forward);
+	}
+
+	float Speed() {
+		return _speed;
+	}
 
 };

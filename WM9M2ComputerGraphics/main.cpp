@@ -95,17 +95,31 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		{
 			break;
 		}
+
+
+
+		//Test camera rotation.
+		if (win.keys[VK_LEFT] == 1) {
+			mainCamera.RotateCamera(MathLib::Vec3f(0,-(45 * deltaTime * mainCamera.Speed()), 0));
+		}
+		if (win.keys[VK_RIGHT] == 1) {
+			mainCamera.RotateCamera(MathLib::Vec3f(0, 45 * deltaTime * mainCamera.Speed(), 0));
+		}
+		
 		if (win.keys[87] == 1) { //If the w key is pressed.
-			mainCamera._worldPosiion += MathLib::Vec3f(0, 0, 1) * speed * deltaTime;
+			//mainCamera._worldPosiion += MathLib::Vec3f(0, 0, 1) * speed * deltaTime;
+			mainCamera.MoveCameraForward(deltaTime);
 		}
 		if (win.keys[83] == 1) { //If the s key is pressed.
-			mainCamera._worldPosiion += MathLib::Vec3f(0, 0, -1) * speed *deltaTime;
+			mainCamera.MoveCameraBackward(deltaTime);
 		}
 		if (win.keys[65] == 1) { //If the a key is pressed.
-			mainCamera._worldPosiion += MathLib::Vec3f(1, 0, 0) * speed *deltaTime;
+			//mainCamera._worldPosiion += MathLib::Vec3f(-1, 0, 0) * speed * deltaTime;
+			mainCamera.MoveCameraLeft(deltaTime);
 		}
 		if (win.keys[68] == 1) { //If the d key is pressed.
-			mainCamera._worldPosiion += MathLib::Vec3f(-1, 0, 0) * speed * deltaTime;
+			//mainCamera._worldPosiion += MathLib::Vec3f(1, 0, 0) * speed * deltaTime;
+			mainCamera.MoveCameraRight(deltaTime);
 		}
 		if (win.keys[VK_SPACE] == 1) //If the space bar is pressed
 		{
@@ -114,8 +128,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		if (win.keys[VK_CONTROL] == 1) {
 			mainCamera._worldPosiion += MathLib::Vec3f(0, -1, 0) * speed * deltaTime;
 		}
-
-		
 
 
 		//mainCamera._worldPosiion = MathLib::Vec3f(11 * std::cos(totalTime), 5, 11 * std::sinf(totalTime));
