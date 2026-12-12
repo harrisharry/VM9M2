@@ -140,6 +140,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Core.cpp" />
+    <ClCompile Include="GameObject.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Mesh.cpp" />
     <ClCompile Include="ShaderManager.cpp" />
@@ -157,7 +158,9 @@
     <ClInclude Include="Core.h" />
     <ClInclude Include="DescriptorHeap.hpp" />
     <ClInclude Include="Fence.h" />
+    <ClInclude Include="GameObject.h" />
     <ClInclude Include="GEMLoader.h" />
+    <ClInclude Include="Material.hpp" />
     <ClInclude Include="Math.h" />
     <ClInclude Include="MathCommon.h" />
     <ClInclude Include="Mesh.h" />

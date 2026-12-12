@@ -124,7 +124,7 @@ class AnimationInstance
 public:
 
 	Animation* animation;
-	std::string currentAnimation;
+	std::string currentAnimation = "";
 	float t;
 	MathLib::Mat4 matrices[256];
 
