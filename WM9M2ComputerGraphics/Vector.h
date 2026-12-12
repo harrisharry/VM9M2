@@ -7,6 +7,21 @@ namespace MathLib
 	class Vec3f;
 	class Vec4f;
 
+	class Vec2f
+	{
+		union {
+			float v[2];
+			float x, y;
+		};
+		Vec2f() {
+			x = 0;
+			y = 0;
+		}
+		Vec2f(float xVal, float yVal) {
+			x = xVal;
+			y = yVal;
+		}
+	};
 
 	class Vec3f {
 	public:

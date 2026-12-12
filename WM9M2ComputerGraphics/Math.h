@@ -382,6 +382,7 @@ namespace MathLib {
 	//Represented 3D space / rotations that can be interpolated.
 	class Quaternion
 	{
+		//D represents the scalar of the Quaternion.
 	public:
 		union
 		{
@@ -390,6 +391,31 @@ namespace MathLib {
 				float a, b, c, d;
 			};
 		};
+
+		Quaternion() {
+			d = 1;
+			a = 0;
+			b = 0;
+			c = 0;
+		}
+		Quaternion(float aValue,float bValue,float cValue,float dScalarValue) {
+			a = aValue;
+			b = bValue;
+			c = cValue;
+			d = dScalarValue;
+		}
+		//https://www.youtube.com/watch?v=bKd2lPjl92c Time stamp: 9:49
+		/// <summary>
+		/// Constructs a quaternion based on a Vec3f, representing axis and corresponding angle rotation for that axis in radians.
+		/// </summary>
+		/// <param name="v"></param>
+		Quaternion(Vec3f v) {
+			Quaternion qAlpha(std::sin(v.x * .5f),0,0, std::cos(v.x * .5f));
+			Quaternion qBeta(0, std::sin(v.y * .5f),0, std::cos(v.y * .5f));
+			Quaternion qGamma(0,0,std::sin(v.z * .5f), std::cos(v.z * .5f));
+
+			*this = qAlpha * qBeta * qGamma;
+		}
 
 		float Magnitude() {
 			return std::sqrt(Sqr(a) + Sqr(b) + Sqr(c) + Sqr(d));
@@ -403,12 +429,22 @@ namespace MathLib {
 
 			return q;
 		}
+		Quaternion operator/(float value) {
+			if (value == 0) return Quaternion(); //If value is 0, return identity quaternion.
 
+			Quaternion result;
+			result.d = d / value;
+			result.a = a / value;
+			result.b = b / value;
+			result.c = c / value;
+
+			return result;
+		}
 		Quaternion Inverse() {
 			Quaternion conjugate = Conjugate();
 			float magnitude = Magnitude();
 
-			return conjugate / magnitude;
+			return conjugate / Sqr(magnitude);
 		}
 		Quaternion Normalise() {
 
@@ -421,8 +457,28 @@ namespace MathLib {
 
 			return result;
 		}
+		/// <summary>
+		/// Vector representing rotation in each axis. Given rotation in radians.
+		/// </summary>
+		/// <param name="vec1"></param>
+		/// <returns></returns>
 		Quaternion FromVec3(Vec3f& vec1) {
+			return Quaternion(vec1);
 		}
+		Quaternion Rotate(const Quaternion& q) {
+			Quaternion result = *this * q;
+
+
+			return result;
+		}
+		//Rotates the quaternion based on 3 axis given 3 seperate angles.
+		Quaternion Rotate(const Vec3f& v) {
+
+			Quaternion quaternion(v);
+
+			return *this * quaternion;
+		}
+
 		//Spherical Interpolation.
 		Quaternion Slerp(Quaternion& other, float time) {
 
@@ -515,17 +571,6 @@ namespace MathLib {
 		
 		Quaternion operator/(Quaternion& q1) {
 			return *this * q1.Inverse();
-		}
-		Quaternion operator/(float value) {
-			if (value == 0) return Quaternion(); //If value is 0, return identity quaternion.
-
-			Quaternion result;
-			result.d = d / value;
-			result.a = a / value;
-			result.b = b / value;
-			result.c = c / value;
-
-			return result;
 		}
 		Quaternion& operator /=(float value)
 		{

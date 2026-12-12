@@ -61,6 +61,9 @@ public:
 
 
 
+	void RotateCamera(MathLib::Vec3f rotation) {
+		
+	}
 
 
 

@@ -19,6 +19,7 @@
 #include "Camera.hpp"
 
 
+
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	PSTR lpCmdLine, int nCmdShow)
 {
@@ -27,6 +28,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 	Core core;
 	core.Init(win.hwnd,win._width,win._height);
+
 
 
 	ScreenSpaceTriangle triangleData; //Triangle data we want to draw.
@@ -72,7 +74,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	timer.Start();
 	float deltaTime = 0;
 	//AnimationInstance instance = tRex.instance;
-
+	
 	Camera mainCamera;
 
 
@@ -84,7 +86,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		totalTime += deltaTime;
 		timer.Start();
 
-
+		
 
 		core.BeginFrame();
 		win.ProcessMessages();
@@ -112,6 +114,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		if (win.keys[VK_CONTROL] == 1) {
 			mainCamera._worldPosiion += MathLib::Vec3f(0, -1, 0) * speed * deltaTime;
 		}
+
+		
+
+
 		//mainCamera._worldPosiion = MathLib::Vec3f(11 * std::cos(totalTime), 5, 11 * std::sinf(totalTime));
 
 		MathLib::Mat4 perspectiveProj = mainCamera.CaculatePerpectiveMatrix();
@@ -144,7 +150,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 			ATShader->vertexConstBuffers[0].Update("W", &model);
 			ATShader->vertexConstBuffers[0].Update("VP", &viewProj);
 			ATShader->vertexConstBuffers[0].Update("bones", identity);
-			//ATShader->vertexConstBuffers[0].Update("bones", tRex.instance.matrices);
+			ATShader->vertexConstBuffers[0].Update("bones", tRex.instance.matrices);
 			textureManager->UpdateTexturePS("tex", textureManager->CreateTexture(tRex.GetTextureFileNames()[0])->heapOffset);
 			psoManager->bind(&core, "AnimationTexturePSO");
 			ATShader->Apply(&core);
@@ -157,4 +163,5 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		timer.Stop();
 	}
 	core.flushGraphicsQueue();
+
 }
