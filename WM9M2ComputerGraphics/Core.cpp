@@ -159,6 +159,7 @@ void Core::Init(HWND hwnd, int _width, int _height) {
 	viewport.Width = (float)_width;
 	viewport.Height = (float)_height;
 	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
 
 	scissorRect.left = 0;
 	scissorRect.top = 0;

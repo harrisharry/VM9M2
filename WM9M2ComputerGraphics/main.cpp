@@ -119,7 +119,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	//AnimationInstance instance = tRex.instance;
 	
 	Camera mainCamera;
-	mainCamera._worldPosiion = MathLib::Vec3f(0, 5, -10);
+	mainCamera._worldPosiion = MathLib::Vec3f(0, 5, -5);
 
 	Material mat1;
 	mat1.psoName = "AnimationTexturePSO";
@@ -197,12 +197,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 		MathLib::Mat4 modelMatrix;
 
-		modelMatrix = MathLib::Mat4();
-		normalsShader->vertexConstBuffers[0].Update("W", &modelMatrix);
-		normalsShader->vertexConstBuffers[0].Update("VP", &viewProj);
-		psoManager->bind(&core, "NormalsPSO");
-		normalsShader->Apply(&core);
-		floor->Draw(&core);
 
 		modelMatrix = player.GetMesh()->ModelMatrix();
 		player.GetMesh()->instance.Update("Run", deltaTime); //Update the animation in the gameobject.
@@ -216,11 +210,16 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		// ----- TODO: Create a AnimationPlayer / AnimationFSM to play animations. Then that AnimationPlayer will provide what matrices should be used to transform the mesh into its animation.
 		player.GetMat()->shader->vertexConstBuffers[0].Update("bones", player.GetMesh()->instance.matrices); //Load the matrices for current animation to be played.
 		textureManager->UpdateTexturePS("tex",textureManager->CreateTexture(player.GetMesh()->GetTextureFileNames()[0])->heapOffset);
-		psoManager->bind(&core,player.GetMat()->psoName);
+		psoManager->bind(&core, player.GetMat()->psoName);
 		player.GetMat()->shader->Apply(&core);
 		player.Draw(&core);
 		
-
+		modelMatrix = MathLib::Mat4();
+		normalsShader->vertexConstBuffers[0].Update("W", &modelMatrix);
+		normalsShader->vertexConstBuffers[0].Update("VP", &viewProj);
+		psoManager->bind(&core, "NormalsPSO");
+		normalsShader->Apply(&core);
+		floor->Draw(&core);
 
 		core.FinishFrame();
 
