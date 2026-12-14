@@ -7,7 +7,7 @@ namespace Engine {
 	class GameObject
 	{
 	private:
-		AnimatedMesh* mesh = nullptr;
+		Mesh* mesh = nullptr;
 		Material* mat;
 		AnimationController animController;
 
@@ -23,11 +23,11 @@ namespace Engine {
 		GameObject(std::string objectName) {
 			name = objectName;
 		}
-		GameObject(std::string objectName, AnimatedMesh* objMesh) {
+		GameObject(std::string objectName, Mesh* objMesh) {
 			mesh = objMesh;
 			name = objectName;
 		}
-		GameObject(std::string objectName, AnimatedMesh* objMesh, Material* material) {
+		GameObject(std::string objectName, Mesh* objMesh, Material* material) {
 			mesh = objMesh;
 			name = objectName;
 			mat = material;
@@ -42,10 +42,10 @@ namespace Engine {
 		}
 		void Draw(Core* core) {
 			if (HasMesh()) {
-				mesh->Draw(core);
+				mesh->DrawMesh(core);
 			}
 		}
-		AnimatedMesh* GetMesh() {
+		Mesh* GetMesh() {
 			return mesh;
 		}
 		const Material* GetMat() const{

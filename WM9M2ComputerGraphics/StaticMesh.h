@@ -3,17 +3,16 @@
 #include "Mesh.h"
 #include <vector>
 #include "GEMLoader.h"
-class StaticMesh
+class StaticMesh : public Mesh
 {
 private:
 
-	std::vector<Mesh*> meshes;
 	MathLib::Mat4 modelMatrix;
 
 
 public:
 
-	void LoadMesh(std::string fileName, Core* core) {
+	void LoadMesh(std::string fileName, Core* core) override {
 		GEMLoader::GEMModelLoader loader;
 
 		std::vector<GEMLoader::GEMMesh> gemmeshes;
@@ -29,17 +28,8 @@ public:
 				vertices.push_back(v);
 			}
 
-			Mesh* mesh = new Mesh(core, vertices,gemmeshes[i].indices);
+			MeshData* mesh = new MeshData(core, vertices,gemmeshes[i].indices);
 			meshes.push_back(mesh);
-		}
-	}
-
-
-
-	void Draw(Core* core) {
-		for (int i = 0; i < meshes.size(); i++)
-		{
-			meshes[i]->Draw(core);
 		}
 	}
 

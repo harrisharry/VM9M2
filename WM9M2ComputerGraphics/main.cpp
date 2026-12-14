@@ -100,9 +100,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	bunny.LoadMesh("./Models/Bunny.gem",&core);
 	bunny.Scale(50);
 
-	AnimatedMesh* tRex = new AnimatedMesh;
-	tRex->LoadMesh("./Models/TRex.gem", &core, textureManager);
-	tRex->Scale(0.01);
+	Mesh* tRex = new AnimatedMesh(textureManager);
+	tRex->LoadMesh("./Models/TRex.gem", &core);
+	tRex->ScaleMesh(0.01);
+
 
 	StaticMesh tree;
 	tree.LoadMesh("./Models/acacia_003.gem",&core);

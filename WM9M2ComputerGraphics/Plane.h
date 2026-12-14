@@ -2,7 +2,7 @@
 #include "Vector.h"
 #include "Vertex.h"
 #include <vector>
-#include "Mesh.h"
+#include "MeshData.h"
 
 STATIC_VERTEX addVertex(MathLib::Vec3f p, MathLib::Vec3f n, float tu, float tv)
 {
@@ -18,7 +18,7 @@ STATIC_VERTEX addVertex(MathLib::Vec3f p, MathLib::Vec3f n, float tu, float tv)
 class Shape
 {
 protected:
-	Mesh* mesh;
+	MeshData* mesh;
 	MathLib::Vec3f worldPosition = MathLib::Vec3f(0, 1, 0);
 	std::vector<STATIC_VERTEX> vertices;
 	std::vector<unsigned int> indices;
@@ -55,7 +55,7 @@ public:
 		indices.push_back(2); indices.push_back(1); indices.push_back(0);
 		indices.push_back(1); indices.push_back(2); indices.push_back(3);
 
-		mesh = new Mesh(core, vertices, indices);
+		mesh = new MeshData(core, vertices, indices);
 	}
 
 };
@@ -123,7 +123,7 @@ public:
 		indices.push_back(20); indices.push_back(21); indices.push_back(22);
 		indices.push_back(20); indices.push_back(22); indices.push_back(23);
 
-		mesh = new Mesh(core, vertices, indices);
+		mesh = new MeshData(core, vertices, indices);
 	}
 };
 
@@ -182,7 +182,7 @@ public:
 			}
 		}
 
-		mesh = new Mesh(core, vertices, indices);
+		mesh = new MeshData(core, vertices, indices);
 	}
 };
 

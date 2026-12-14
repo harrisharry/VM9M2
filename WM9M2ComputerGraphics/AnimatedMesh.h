@@ -4,26 +4,24 @@
 #include <vector>
 #include <string>
 #include "GEMLoader.h"
-#include "Texture.hpp"
 
-class AnimatedMesh
+class AnimatedMesh : public Mesh
 {
 private:
-	
-	std::vector<Mesh*> meshes;
-	Texture* texture; //Store its textures. Test for now is just a singular texture. Used when drawing mesh.
+	TextureManager* manager;
 	Animation animation;
-	MathLib::Mat4 modelMatrix;
 	
 	std::vector<std::string> textureFiles;
-
+	
 
 public:
 	//Test for animation instance
 	//AnimationInstance instance;
 
-
-	void LoadMesh(std::string fileName, Core* core, TextureManager* manager) {
+	AnimatedMesh(TextureManager* managerRef) {
+		manager = managerRef;
+	}
+	virtual void Mesh::LoadMesh(std::string fileName, Core* core) override {
 		GEMLoader::GEMModelLoader loader;
 		std::vector<GEMLoader::GEMMesh> gemmeshes;
 		GEMLoader::GEMAnimation gemAnimation;
@@ -46,7 +44,7 @@ public:
 			textureFiles.emplace_back(gemmeshes[i].material.find("albedo").getValue());
 			//Load the textures.
 			texture = manager->CreateTexture(textureFiles[0]);
-			Mesh* mesh = new Mesh(core, vertices, gemmeshes[i].indices);
+			MeshData* mesh = new MeshData(core, vertices, gemmeshes[i].indices);
 			meshes.push_back(mesh);
 		}
 
@@ -85,26 +83,11 @@ public:
 		}
 	}
 
-
-
-	void Draw(Core* core) {
-		for (int i = 0; i < meshes.size(); i++)
-		{
-			meshes[i]->Draw(core);
-		}
-	}
-	Animation* GetAnimationData() {
+	Animation* GetAnimationData() override {
 		return &animation;
 	}
-	void Scale(float scale = 1)
-	{
-		modelMatrix.Scale(scale);
-	}
-	MathLib::Mat4 ModelMatrix() {
-		return modelMatrix;
-	}
 
-	std::vector<std::string> GetTextureFileNames() {
+	virtual std::vector<std::string> GetTextureFileNames() override {
 		return textureFiles;
 	}
 };
