@@ -1,7 +1,7 @@
 #pragma once
 #include "AnimatedMesh.h"
 #include "Material.hpp"
-#include <string>
+#include <string>"
 
 namespace Engine {
 	class GameObject
@@ -9,6 +9,13 @@ namespace Engine {
 	private:
 		AnimatedMesh* mesh = nullptr;
 		Material* mat;
+		AnimationController animController;
+
+
+		void InitialiseAnimationController() {
+			animController = AnimationController(mesh->GetAnimationData());
+		}
+
 		//Transform
 	public:
 		std::string name = "";
@@ -24,6 +31,7 @@ namespace Engine {
 			mesh = objMesh;
 			name = objectName;
 			mat = material;
+			InitialiseAnimationController();
 		}
 
 		//Check if the mesh has a mesh for drawing.
@@ -42,6 +50,9 @@ namespace Engine {
 		}
 		const Material* GetMat() const{
 			return mat;
+		}
+		AnimationController* GetAnimationController()  {
+			return &animController;
 		}
 	};
 }

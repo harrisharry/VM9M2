@@ -125,7 +125,7 @@ public:
 
 	Animation* animation;
 	std::string currentAnimation = "";
-	float t;
+	float t = 0;
 	MathLib::Mat4 matrices[256];
 
 	void ResetAnimationTime()
@@ -159,4 +159,39 @@ public:
 		animation->CalcFinalTransforms(matrices); //When calculates it turns the matrix to the identity.
 	}
 
+};
+
+class AnimationController {
+	AnimationInstance instance;
+	bool isPlaying = false;
+
+public:
+	AnimationController() = default;
+	AnimationController(Animation* animation) {
+		instance.animation = animation; //Make sure the instance has the correct animation data.
+	}
+
+
+	//Sets the new animation.
+	void SetAnimation(Animation* animation) { //TODO: Allow a transition between the already set animation, and  the new one set.
+		instance.animation = animation; //Change the animation.
+		instance.ResetAnimationTime(); //Reset the animation timer.
+	}
+	void SetAnimationState(std::string animationState) {
+		instance.currentAnimation = animationState;
+	}
+	void PlayAnimation() {
+		isPlaying = true;
+	}
+	void StopAnimation() {
+		isPlaying = false;
+		instance.ResetAnimationTime(); //Make sure animation timer has been reset.
+	}
+	void Update(float deltaTime) { //Call to keep the animation progressing.
+		if (!isPlaying) return; //If the animation isnt playing dotn update.
+		instance.Update(instance.currentAnimation, deltaTime); //Always update the current animation.
+	}
+	const MathLib::Mat4* GetMatrices() {
+		return instance.matrices;
+	}
 };

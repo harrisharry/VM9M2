@@ -125,6 +125,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	mat1.psoName = "AnimationTexturePSO";
 	mat1.shader = ATShader;
 	Engine::GameObject player("Player",tRex, &mat1);
+	player.GetAnimationController()->SetAnimationState("Run");
 	gameObjects.emplace_back(player);
 
 
@@ -199,7 +200,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 
 		modelMatrix = player.GetMesh()->ModelMatrix();
-		player.GetMesh()->instance.Update("Run", deltaTime); //Update the animation in the gameobject.
+		//player.GetMesh()->instance.Update("Run", deltaTime); //Update the animation in the gameobject.
+		player.GetAnimationController()->PlayAnimation();
+		player.GetAnimationController()->Update(deltaTime);
 		//	---- TODO: Create a Transform class that stores a gameobjects world position, its scale, rotation. Build the model matrix from this instead.
 		modelMatrix = player.GetMesh()->ModelMatrix(); //Get the objects model matrix. This should really be created via the objects transform component. 
 		
@@ -208,7 +211,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		player.GetMat()->shader->vertexConstBuffers[0].Update("VP", &viewProj);//Upload the projection * model matrix.
 
 		// ----- TODO: Create a AnimationPlayer / AnimationFSM to play animations. Then that AnimationPlayer will provide what matrices should be used to transform the mesh into its animation.
-		player.GetMat()->shader->vertexConstBuffers[0].Update("bones", player.GetMesh()->instance.matrices); //Load the matrices for current animation to be played.
+		player.GetMat()->shader->vertexConstBuffers[0].Update("bones", (void*)(player.GetAnimationController()->GetMatrices())); //Load the matrices for current animation to be played.
 		textureManager->UpdateTexturePS("tex",textureManager->CreateTexture(player.GetMesh()->GetTextureFileNames()[0])->heapOffset);
 		psoManager->bind(&core, player.GetMat()->psoName);
 		player.GetMat()->shader->Apply(&core);

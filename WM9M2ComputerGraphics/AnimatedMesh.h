@@ -20,7 +20,7 @@ private:
 
 public:
 	//Test for animation instance
-	AnimationInstance instance;
+	//AnimationInstance instance;
 
 
 	void LoadMesh(std::string fileName, Core* core, TextureManager* manager) {
@@ -83,11 +83,6 @@ public:
 			}
 			animation.animations.insert({ name, aseq });
 		}
-
-		instance.animation = &animation;
-
-		
-
 	}
 
 
@@ -98,7 +93,9 @@ public:
 			meshes[i]->Draw(core);
 		}
 	}
-
+	Animation* GetAnimationData() {
+		return &animation;
+	}
 	void Scale(float scale = 1)
 	{
 		modelMatrix.Scale(scale);
