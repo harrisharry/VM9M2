@@ -1,0 +1,205 @@
+#pragma once
+
+#include "Math.h"
+#include<Windows.h>
+#include "Window.h"
+#include "Camera.hpp"
+#include "Texture.hpp"
+#include "Material.hpp"
+#include "ShaderManager.h"
+#include "PSOManager.h"
+#include "VertexLayoutCashe.h"
+#include "AnimatedMesh.h"
+#include "StaticMesh.h"
+#include "SimpleTimer.hpp"
+#include "GameObject.h"
+
+
+#include "Plane.h"
+
+class SubSystem {
+public:
+	virtual void IntialiseSubSystem() = 0;
+	virtual void Update(float deltaTime) = 0;
+};
+
+
+
+class GraphicsEngine : public SubSystem
+{
+private:
+	Window win = Window();
+	Core* core = new Core();
+	ShaderManager* shaderManager;
+	PSOManager* psoManager;
+	TextureManager* textureManager;
+
+	std::vector<Engine::GameObject> gameObjects;
+
+	Camera* mainCamera = new Camera(MathLib::Vec3f(0, 5, -5));
+
+
+	void HandleCameraControls(Camera& mainCamera, Window win, float deltaTime) {
+
+		//Test camera rotation.
+		if (win.keys[VK_LEFT] == 1) {
+
+			mainCamera.RotateCamera(MathLib::Vec3f(0, -(45 * deltaTime * mainCamera.Speed()), 0));
+		}
+		if (win.keys[VK_RIGHT] == 1) {
+			mainCamera.RotateCamera(MathLib::Vec3f(0, 45 * deltaTime * mainCamera.Speed(), 0));
+		}
+		if (win.keys[VK_UP] == 1) {
+			mainCamera.RotateCamera(MathLib::Vec3f(-45 * deltaTime * mainCamera.Speed(), 0, 0));
+		}
+		if (win.keys[VK_DOWN] == 1) {
+			mainCamera.RotateCamera(MathLib::Vec3f(45 * deltaTime * mainCamera.Speed(), 0, 0));
+		}
+
+		//NOTE: Tried to use mouse delta but because the screen is small, and the mouse can go out of window, it isnt very intuitive.
+		//if (win.mouseState->delta.x > 25) {
+		//	mainCamera.RotateCamera(MathLib::Vec3f(0, -(45 * deltaTime * mainCamera.Speed()), 0));
+		//}
+		//else if (win.mouseState->delta.x < -25) {
+
+		//	mainCamera.RotateCamera(MathLib::Vec3f(0, 45 * deltaTime * mainCamera.Speed(), 0));
+		//}
+
+
+		if (win.keys[87] == 1) { //If the w key is pressed.
+			mainCamera.MoveCameraForward(deltaTime);
+		}
+		if (win.keys[83] == 1) { //If the s key is pressed.
+			mainCamera.MoveCameraBackward(deltaTime);
+		}
+		if (win.keys[65] == 1) { //If the a key is pressed.
+			mainCamera.MoveCameraLeft(deltaTime);
+		}
+		if (win.keys[68] == 1) { //If the d key is pressed.
+			mainCamera.MoveCameraRight(deltaTime);
+		}
+		if (win.keys[VK_SPACE] == 1) //If the space bar is pressed
+		{
+			mainCamera.MoveCameraUp(deltaTime);
+		}
+		if (win.keys[VK_CONTROL] == 1) {
+			mainCamera.MoveCameraDown(deltaTime);
+		}
+	}
+
+public:
+
+
+	virtual void IntialiseSubSystem() override {
+
+		win.Initialise(1024,1024,"Cool Window");
+		core->Init(win.hwnd,win._width,win._height);
+
+		shaderManager = new ShaderManager(core);
+
+		//Create shaders.
+		//Shader* lightsShader = shaderManager->HandleShaderCreation("LightsShader", "./vertexShader.txt", "./PulsingPixelShader.txt");
+		Shader* normalsShader = shaderManager->HandleShaderCreation("NormalsShader", "./NormalsVertexShader.txt", "./NormalsPixelShader.txt");
+		//Different pixel shader to the normalsShader, but the pixel shader still outputs the normal of the object.
+		Shader* animationShader = shaderManager->HandleShaderCreation("AnimationShader", "./AnimationVertexShader.txt", "./NormalsPixelShader.txt");
+		Shader* ATShader = shaderManager->HandleShaderCreation("AnimationTextureShader", "./ATVetexShader.txt", "./ATPixelShader.txt");
+		
+		
+		//Create PSO.
+		psoManager = new PSOManager();
+		//psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,VertexLayoutCashe::GetStaticLayout());
+		psoManager->createPSO(core, "NormalsPSO", normalsShader->vertexShader, normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
+		psoManager->createPSO(core, "AnimationPSO", animationShader->vertexShader, animationShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
+		psoManager->createPSO(core, "AnimationTexturePSO", ATShader->vertexShader, ATShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
+
+		//Create texture manager.
+		textureManager = new TextureManager(core);
+		textureManager->SetBindPoints(ATShader->GetTextureBPReflection(core));
+
+		//Load the meshes required.
+
+		StaticMesh bunny;
+		bunny.LoadMesh("./Models/Bunny.gem", core);
+		bunny.Scale(50);
+
+		Mesh* tRex = new AnimatedMesh(textureManager);
+		tRex->LoadMesh("./Models/TRex.gem", core);
+		tRex->ScaleMesh(0.01);
+
+		StaticMesh tree;
+		tree.LoadMesh("./Models/acacia_003.gem", core);
+
+
+		Material* mat1 = new Material();
+		mat1->psoName = "AnimationTexturePSO";
+		mat1->shader = ATShader;
+		Engine::GameObject player("Player", tRex, mat1);
+		player.GetAnimationController()->SetAnimationState("Run");
+		gameObjects.emplace_back(player);
+
+		Plane* floor = new Plane(core);
+
+	}
+	bool ShouldClose() {
+		if (win.keys[VK_ESCAPE] == 1)
+		{
+			return true;
+		}
+
+		return false;
+	}
+
+	virtual void Update(float deltaTime) override
+	{
+		core->BeginFrame();
+		win.ProcessMessages();
+		float speed = 2.0f;
+
+		HandleCameraControls(*mainCamera, win, deltaTime);
+
+		
+
+		MathLib::Mat4 perspectiveProj = mainCamera->CaculatePerpectiveMatrix();
+		MathLib::Mat4 viewMatrix = mainCamera->CalcualteViewMatrix();
+
+		MathLib::Mat4 viewProj = perspectiveProj * viewMatrix;
+		core->BeginRenderPass();
+
+
+		//Draw all gameobjects.
+		for (int i = 0; i < gameObjects.size(); i++) {
+
+			gameObjects[i].GetAnimationController()->PlayAnimation();
+			gameObjects[i].GetAnimationController()->Update(deltaTime);
+
+			//	---- TODO: Create a Transform class that stores a gameobjects world position, its scale, rotation. Build the model matrix from this instead.
+			MathLib::Mat4 modelMatrix = gameObjects[i].GetMesh()->ModelMatrix(); //Get the objects model matrix. This should really be created via the objects transform component. 
+
+
+			//Update constant buffers corrisponding to the object.
+			gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("W", &modelMatrix); //Upload model matrix to const buffer.
+			gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("VP", &viewProj);//Upload the projection * model matrix.
+
+			// ----- TODO: Create a AnimationPlayer / AnimationFSM to play animations. Then that AnimationPlayer will provide what matrices should be used to transform the mesh into its animation.
+			gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("bones", (void*)(gameObjects[i].GetAnimationController()->GetMatrices())); //Load the matrices for current animation to be played.
+			textureManager->UpdateTexturePS("tex", textureManager->CreateTexture(gameObjects[i].GetMesh()->GetTextureFileNames()[0])->heapOffset);
+			psoManager->bind(core, gameObjects[i].GetMat()->psoName);
+			gameObjects[i].GetMat()->shader->Apply(core);
+			gameObjects[i].Draw(core);
+
+		}
+
+		core->FinishFrame();
+
+
+		win.mouseState->delta = MathLib::Vec3f(0, 0, 0);
+
+	}
+
+
+
+	Shader* GetShader(std::string shaderName) {
+		return shaderManager->GetShader(shaderName);
+	}
+};
+

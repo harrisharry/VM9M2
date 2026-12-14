@@ -26,6 +26,9 @@ public:
 	
 
 	Camera() = default;
+	Camera(MathLib::Vec3f startingPos) {
+		_worldPosiion = startingPos;
+	}
 
 	MathLib::Mat4 CaculatePerpectiveMatrix() const {
 		return MathLib::Mat4::PrespectiveMatrix(aspectRatio, _FOV, _near,_far);

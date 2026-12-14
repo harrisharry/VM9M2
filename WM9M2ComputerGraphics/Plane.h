@@ -4,16 +4,7 @@
 #include <vector>
 #include "MeshData.h"
 
-STATIC_VERTEX addVertex(MathLib::Vec3f p, MathLib::Vec3f n, float tu, float tv)
-{
-	STATIC_VERTEX v;
-	v.position= p;
-	v.normal = n;
-	v.tangent = MathLib::Vec4f(0, 0, 0, 1.0f); // For now
-	v.tu = tu;
-	v.tv = tv;
-	return v;
-}
+
 
 class Shape
 {
@@ -22,6 +13,18 @@ protected:
 	MathLib::Vec3f worldPosition = MathLib::Vec3f(0, 1, 0);
 	std::vector<STATIC_VERTEX> vertices;
 	std::vector<unsigned int> indices;
+
+
+	STATIC_VERTEX addVertex(MathLib::Vec3f p, MathLib::Vec3f n, float tu, float tv)
+	{
+		STATIC_VERTEX v;
+		v.position = p;
+		v.normal = n;
+		v.tangent = MathLib::Vec4f(0, 0, 0, 1.0f); // For now
+		v.tu = tu;
+		v.tv = tv;
+		return v;
+	}
 
 public:
 
