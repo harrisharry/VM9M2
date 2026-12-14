@@ -9,11 +9,16 @@ namespace Engine {
 	private:
 		Mesh* mesh = nullptr;
 		Material* mat;
-		AnimationController animController;
+		AnimationController* animController = nullptr;
 
 
 		void InitialiseAnimationController() {
-			animController = AnimationController(mesh->GetAnimationData());
+
+			Animation* animation = mesh->GetAnimationData(); //Get the animation.
+			if (animation == nullptr) return; //If it doesnt have animation data just return.
+
+			//If animation data is found, create the animation controller for the gameobject.
+			animController = new AnimationController(mesh->GetAnimationData());
 		}
 
 		//Transform
@@ -52,7 +57,10 @@ namespace Engine {
 			return mat;
 		}
 		AnimationController* GetAnimationController()  {
-			return &animController;
+			return animController;
+		}
+		Texture* GetTexture() {
+			return mesh->GetTexture();
 		}
 	};
 }

@@ -86,7 +86,6 @@ public:
 	Animation* GetAnimationData() override {
 		return &animation;
 	}
-
 	virtual std::vector<std::string> GetTextureFileNames() override {
 		return textureFiles;
 	}

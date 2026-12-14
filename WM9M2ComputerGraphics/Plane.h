@@ -6,10 +6,9 @@
 
 
 
-class Shape
+class ShapeMesh : public StaticMesh
 {
 protected:
-	MeshData* mesh;
 	MathLib::Vec3f worldPosition = MathLib::Vec3f(0, 1, 0);
 	std::vector<STATIC_VERTEX> vertices;
 	std::vector<unsigned int> indices;
@@ -25,24 +24,16 @@ protected:
 		v.tv = tv;
 		return v;
 	}
-
-public:
-
 	virtual void Init(Core* core) = 0;
-	void Draw(Core* core)
-	{
-		mesh->Draw(core);
-	}
+	
 
 };
 
-class Plane : public Shape
+class Plane : public ShapeMesh
 {
 protected:
 
 public:
-
-	std::vector<STATIC_VERTEX> vertices;
 	Plane(Core* core) {
 
 		Init(core);
@@ -58,12 +49,14 @@ public:
 		indices.push_back(2); indices.push_back(1); indices.push_back(0);
 		indices.push_back(1); indices.push_back(2); indices.push_back(3);
 
-		mesh = new MeshData(core, vertices, indices);
+		MeshData* mesh = new MeshData(core, vertices, indices);
+
+		meshes.emplace_back(mesh);
 	}
 
 };
 
-class Square : public Shape
+class Square : public ShapeMesh
 {
 public:
 
@@ -126,11 +119,12 @@ public:
 		indices.push_back(20); indices.push_back(21); indices.push_back(22);
 		indices.push_back(20); indices.push_back(22); indices.push_back(23);
 
-		mesh = new MeshData(core, vertices, indices);
+		MeshData* mesh = new MeshData(core, vertices, indices);
+		meshes.emplace_back(mesh);
 	}
 };
 
-class Sphere : public Shape
+class Sphere : public ShapeMesh
 {
 private:
 	unsigned int _rings = 1;
@@ -185,7 +179,8 @@ public:
 			}
 		}
 
-		mesh = new MeshData(core, vertices, indices);
+		MeshData* mesh = new MeshData(core, vertices, indices);
+		meshes.emplace_back(mesh);
 	}
 };
 

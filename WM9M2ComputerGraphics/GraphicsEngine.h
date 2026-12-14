@@ -135,9 +135,16 @@ public:
 		mat1->shader = ATShader;
 		Engine::GameObject player("Player", tRex, mat1);
 		player.GetAnimationController()->SetAnimationState("Run");
+		player.GetAnimationController()->PlayAnimation();
 		gameObjects.emplace_back(player);
 
-		Plane* floor = new Plane(core);
+		Material* mat2 = new Material();
+		mat2->psoName = "NormalsPSO";
+		mat2->shader = normalsShader;
+		Plane* floorMesh = new Plane(core);
+		Engine::GameObject floorPlane("Floor", floorMesh, mat2);
+		gameObjects.emplace_back(floorPlane);
+
 
 	}
 	bool ShouldClose() {
@@ -168,9 +175,12 @@ public:
 
 		//Draw all gameobjects.
 		for (int i = 0; i < gameObjects.size(); i++) {
-
-			gameObjects[i].GetAnimationController()->PlayAnimation();
-			gameObjects[i].GetAnimationController()->Update(deltaTime);
+			
+			AnimationController* anim = gameObjects[i].GetAnimationController();
+			if (anim != nullptr) {
+				anim->Update(deltaTime);
+				gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("bones", (void*)(anim->GetMatrices())); //Load the matrices for current animation to be played.
+			}
 
 			//	---- TODO: Create a Transform class that stores a gameobjects world position, its scale, rotation. Build the model matrix from this instead.
 			MathLib::Mat4 modelMatrix = gameObjects[i].GetMesh()->ModelMatrix(); //Get the objects model matrix. This should really be created via the objects transform component. 
@@ -181,8 +191,9 @@ public:
 			gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("VP", &viewProj);//Upload the projection * model matrix.
 
 			// ----- TODO: Create a AnimationPlayer / AnimationFSM to play animations. Then that AnimationPlayer will provide what matrices should be used to transform the mesh into its animation.
-			gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("bones", (void*)(gameObjects[i].GetAnimationController()->GetMatrices())); //Load the matrices for current animation to be played.
-			textureManager->UpdateTexturePS("tex", textureManager->CreateTexture(gameObjects[i].GetMesh()->GetTextureFileNames()[0])->heapOffset);
+			if (gameObjects[i].GetTexture()) {
+				textureManager->UpdateTexturePS("tex", textureManager->CreateTexture(gameObjects[i].GetMesh()->GetTextureFileNames()[0])->heapOffset);
+			}
 			psoManager->bind(core, gameObjects[i].GetMat()->psoName);
 			gameObjects[i].GetMat()->shader->Apply(core);
 			gameObjects[i].Draw(core);
