@@ -37,7 +37,7 @@ public:
 		{
 			(char*)status->GetBufferPointer();
 		}
-	}
+	} 
 
 
 	Shader(Core* core,std::string vertexFileDirectory, std::string pixelFileDirectory) {
@@ -134,7 +134,7 @@ public:
 			vertexConstBuffers[i].Next();
 		}
 		for (int i = 0; i < pixelConstBuffers.size(); i++) {
-			core->getCommandList()->SetGraphicsRootConstantBufferView(0, pixelConstBuffers[i].GetGPUAddress());
+			core->getCommandList()->SetGraphicsRootConstantBufferView(1, pixelConstBuffers[i].GetGPUAddress());
 			pixelConstBuffers[i].Next();
 		}
 	}

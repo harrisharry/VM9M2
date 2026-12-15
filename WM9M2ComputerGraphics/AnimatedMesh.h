@@ -42,8 +42,10 @@ public:
 
 			//Get the texture names.
 			textureFiles.emplace_back(gemmeshes[i].material.find("albedo").getValue());
+			textureFiles.emplace_back(gemmeshes[i].material.find("nh").getValue());
 			//Load the textures.
 			texture = manager->CreateTexture(textureFiles[0]);
+			texture = manager->CreateTexture(textureFiles[1]);
 			MeshData* mesh = new MeshData(core, vertices, gemmeshes[i].indices);
 			meshes.push_back(mesh);
 		}

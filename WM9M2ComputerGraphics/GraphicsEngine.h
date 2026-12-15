@@ -13,6 +13,7 @@
 #include "StaticMesh.h"
 #include "SimpleTimer.hpp"
 #include "GameObject.h"
+#include "Light.hpp"
 
 
 #include "Plane.h"
@@ -37,6 +38,8 @@ private:
 	std::vector<Engine::GameObject> gameObjects;
 
 	Camera* mainCamera = new Camera(MathLib::Vec3f(0, 5, -5));
+
+	Light pointLight = Light(MathLib::Vec3f(1,-1.0f,0), 2);
 
 
 	void HandleCameraControls(Camera& mainCamera, Window win, float deltaTime) {
@@ -103,7 +106,7 @@ public:
 		//Different pixel shader to the normalsShader, but the pixel shader still outputs the normal of the object.
 		Shader* animationShader = shaderManager->HandleShaderCreation("AnimationShader", "./AnimationVertexShader.txt", "./NormalsPixelShader.txt");
 		Shader* ATShader = shaderManager->HandleShaderCreation("AnimationTextureShader", "./ATVetexShader.txt", "./ATPixelShader.txt");
-		
+		Shader* normalMapping = shaderManager->HandleShaderCreation("NormalMappingShader","./ATVetexShader.txt", "./DifuseBRDF.txt");
 		
 		//Create PSO.
 		psoManager = new PSOManager();
@@ -111,10 +114,12 @@ public:
 		psoManager->createPSO(core, "NormalsPSO", normalsShader->vertexShader, normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
 		psoManager->createPSO(core, "AnimationPSO", animationShader->vertexShader, animationShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 		psoManager->createPSO(core, "AnimationTexturePSO", ATShader->vertexShader, ATShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
+		psoManager->createPSO(core, "DifuseBRDF", normalMapping->vertexShader, normalMapping->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
+
 
 		//Create texture manager.
 		textureManager = new TextureManager(core);
-		textureManager->SetBindPoints(ATShader->GetTextureBPReflection(core));
+		textureManager->SetBindPoints(normalMapping->GetTextureBPReflection(core));
 
 		//Load the meshes required.
 
@@ -131,10 +136,10 @@ public:
 
 
 		Material* mat1 = new Material();
-		mat1->psoName = "AnimationTexturePSO";
-		mat1->shader = ATShader;
+		mat1->psoName = "DifuseBRDF";
+		mat1->shader = normalMapping;
 		Engine::GameObject player("Player", tRex, mat1);
-		player.GetAnimationController()->SetAnimationState("Run");
+		player.GetAnimationController()->SetAnimationState("roar");
 		player.GetAnimationController()->PlayAnimation();
 		gameObjects.emplace_back(player);
 
@@ -181,6 +186,12 @@ public:
 				anim->Update(deltaTime);
 				gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("bones", (void*)(anim->GetMatrices())); //Load the matrices for current animation to be played.
 			}
+			if (gameObjects[i].GetMat()->shader == shaderManager->GetShader("NormalMappingShader")) {
+				//Send light information to the shader.
+				gameObjects[i].GetMat()->shader->pixelConstBuffers[0].Update("lightDirection", (void*)(&pointLight._lightDirection));
+				gameObjects[i].GetMat()->shader->pixelConstBuffers[0].Update("lightColour", (void*)&pointLight.colour);
+				gameObjects[i].GetMat()->shader->pixelConstBuffers[0].Update("intensity", (void*)&pointLight.intensity);
+			}
 
 			//	---- TODO: Create a Transform class that stores a gameobjects world position, its scale, rotation. Build the model matrix from this instead.
 			MathLib::Mat4 modelMatrix = gameObjects[i].GetMesh()->ModelMatrix(); //Get the objects model matrix. This should really be created via the objects transform component. 
@@ -193,6 +204,7 @@ public:
 			// ----- TODO: Create a AnimationPlayer / AnimationFSM to play animations. Then that AnimationPlayer will provide what matrices should be used to transform the mesh into its animation.
 			if (gameObjects[i].GetTexture()) {
 				textureManager->UpdateTexturePS("tex", textureManager->CreateTexture(gameObjects[i].GetMesh()->GetTextureFileNames()[0])->heapOffset);
+				textureManager->UpdateTexturePS("normalsTexture", textureManager->CreateTexture(gameObjects[i].GetMesh()->GetTextureFileNames()[1])->heapOffset);
 			}
 			psoManager->bind(core, gameObjects[i].GetMat()->psoName);
 			gameObjects[i].GetMat()->shader->Apply(core);

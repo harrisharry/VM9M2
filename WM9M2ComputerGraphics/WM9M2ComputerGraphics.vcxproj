@@ -161,6 +161,7 @@
     <ClInclude Include="GameObject.h" />
     <ClInclude Include="GEMLoader.h" />
     <ClInclude Include="GraphicsEngine.h" />
+    <ClInclude Include="Light.hpp" />
     <ClInclude Include="Material.hpp" />
     <ClInclude Include="Math.h" />
     <ClInclude Include="MathCommon.h" />
@@ -189,6 +190,7 @@
     <Text Include="AnimationVertexShader.txt" />
     <Text Include="ATPixelShader.txt" />
     <Text Include="ATVetexShader.txt" />
+    <Text Include="DifuseBRDF.txt" />
     <Text Include="NormalsPixelShader.txt" />
     <Text Include="NormalsVertexShader.txt" />
     <Text Include="PixelShader.txt" />

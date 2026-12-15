@@ -22,6 +22,7 @@ float4 Pos : SV_POSITION;
 float3 Normal : NORMAL;
 float4 Tangent : TANGENT;
 float2 TexCoords : TEXCOORD;
+float4 worldPos : WORLDPOS;
 };
 
 
@@ -34,6 +35,7 @@ transform += bones[ input.BoneIDs [2]] * input.BoneWeights [2];
 transform += bones[ input.BoneIDs [3]] * input.BoneWeights [3];
 output.Pos = mul( input.Pos, transform);
 output.Pos = mul(output.Pos, W);
+output.worldPos = output.Pos; //Set world output as the current output.Pos. As this has now been transformed into world space with the world matrix.
 output.Pos = mul(output.Pos, VP);
 output.Normal = mul ( input .Normal , (float3x3)transform);
 output.Normal = mul ( output.Normal , (float3x3)W);
