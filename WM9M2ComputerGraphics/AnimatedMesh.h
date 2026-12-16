@@ -44,8 +44,10 @@ public:
 			textureFiles.emplace_back(gemmeshes[i].material.find("albedo").getValue());
 			textureFiles.emplace_back(gemmeshes[i].material.find("nh").getValue());
 			//Load the textures.
-			texture = manager->CreateTexture(textureFiles[0]);
-			texture = manager->CreateTexture(textureFiles[1]);
+			Texture* texture = manager->CreateTexture(textureFiles[0]); //Load & create the albedo texture using the texture manager.
+			SetTexture(texture, TextureType::ALBEDO); //Make sure that the albedo texture created is stored in the mesh to be used in shaders.
+			texture = manager->CreateTexture(textureFiles[1]); //Load & create the normals texture using the texture manager.
+			SetTexture(texture, TextureType::NORMALS); //Make sure that the albedo texture created is stored in the mesh to be used in shaders.
 			MeshData* mesh = new MeshData(core, vertices, gemmeshes[i].indices);
 			meshes.push_back(mesh);
 		}

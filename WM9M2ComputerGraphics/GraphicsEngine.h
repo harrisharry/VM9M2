@@ -212,7 +212,7 @@ public:
 			gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("VP", &viewProj);//Upload the projection * model matrix.
 
 			// ----- TODO: Create a AnimationPlayer / AnimationFSM to play animations. Then that AnimationPlayer will provide what matrices should be used to transform the mesh into its animation.
-			if (gameObjects[i].GetTexture()) {
+			if (gameObjects[i].GetTexture().size() != 0) { //If there are textures.
 				textureManager->UpdateTexturePS("tex", textureManager->CreateTexture(gameObjects[i].GetMesh()->GetTextureFileNames()[0])->heapOffset);
 				textureManager->UpdateTexturePS("normalsTexture", textureManager->CreateTexture(gameObjects[i].GetMesh()->GetTextureFileNames()[1])->heapOffset);
 			}

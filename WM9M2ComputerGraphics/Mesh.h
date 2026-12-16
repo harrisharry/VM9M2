@@ -1,20 +1,30 @@
 #pragma once
 #include "MeshData.h"
 #include "Texture.hpp"
+#include <array>
+enum TextureType
+{
+	ALBEDO,
+	NORMALS,
+	
+};
+
 class Mesh
 {
 protected:
 	std::vector<MeshData*> meshes;
 	MathLib::Mat4 modelMatrix;
-	Texture* texture = nullptr; //Store its textures. Test for now is just a singular texture. Used when drawing mesh.
+
+	//Stores textures.
+	std::array<Texture*, 2> meshTextures {};//NOTE: Needs to be the number of texture types
 public:
 	virtual void LoadMesh(std::string fileName, Core* core) = 0;
 	virtual  Animation* GetAnimationData() { return nullptr; }
 	virtual std::vector<std::string> GetTextureFileNames() {
 		return std::vector<std::string>();
 	}
-	virtual Texture* GetTexture() {
-		return texture;
+	std::array<Texture*, 2> GetTexture() {
+		return meshTextures;
 	}
 	void DrawMesh(Core* core) {
 		for (int i = 0; i < meshes.size(); i++) {
@@ -24,8 +34,8 @@ public:
 	MathLib::Mat4 ModelMatrix() {
 		return modelMatrix;
 	}
-	void SetTexture(Texture* t) {
-		texture = t;
+	void SetTexture(Texture* t, TextureType type) {
+		meshTextures[type] = t;
 	}
 	void ScaleMesh(float scalar) {
 		modelMatrix.Scale(scalar);

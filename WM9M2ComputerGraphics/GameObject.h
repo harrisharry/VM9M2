@@ -59,11 +59,11 @@ namespace Engine {
 		AnimationController* GetAnimationController()  {
 			return animController;
 		}
-		Texture* GetTexture() {
+		std::array<Texture*, 2> GetTexture() {
 			return mesh->GetTexture();
 		}
-		void SetTexture(Texture* t) {
-			mesh->SetTexture(t);
+		void SetTexture(Texture* t, TextureType type) {
+			mesh->SetTexture(t,type);
 		}
 	};
 }
