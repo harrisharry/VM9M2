@@ -35,6 +35,7 @@ class Texture
 private:
 
 public:
+	std::string textureName;
 	TextureData data;
 	ID3D12Resource* tex;
 	int heapOffset;
@@ -135,6 +136,7 @@ public:
 		//Load the texture data.
 		TextureData tData = LoadTextureFromFile(filename);
 		Texture* t = new Texture(); 
+		t->textureName = filename;
 		t->Init(coreRef,tData);
 
 		textures.insert({filename, t});
