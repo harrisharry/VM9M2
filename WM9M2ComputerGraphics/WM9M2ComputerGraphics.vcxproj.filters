@@ -174,5 +174,8 @@
     <Text Include="DifuseBRDF.txt">
       <Filter>Resource Files</Filter>
     </Text>
+    <Text Include="BasicColourPixelShader.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
   </ItemGroup>
 </Project>

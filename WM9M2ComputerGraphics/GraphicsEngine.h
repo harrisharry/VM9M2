@@ -39,7 +39,7 @@ private:
 
 	Camera* mainCamera = new Camera(MathLib::Vec3f(0, 5, -5));
 
-	Light pointLight = Light(MathLib::Vec3f(1,-1.0f,0), 2);
+	Light pointLight = Light(MathLib::Vec3f(-1,-1.0f,1), 2);
 
 
 	void HandleCameraControls(Camera& mainCamera, Window win, float deltaTime) {
@@ -108,7 +108,7 @@ public:
 		Shader* ATShader = shaderManager->HandleShaderCreation("AnimationTextureShader", "./ATVetexShader.txt", "./ATPixelShader.txt");
 		Shader* AnimNormalMapping = shaderManager->HandleShaderCreation("AnimatedNormalMappingShader","./ATVetexShader.txt", "./DifuseBRDF.txt");
 		Shader* StaticNormalMapping = shaderManager->HandleShaderCreation("StaticNormalMappingShader", "./NormalsVertexShader.txt", "./DifuseBRDF.txt");
-		
+		Shader* basicColour = shaderManager->HandleShaderCreation("BasicColour", "./NormalsVertexShader.txt", "./BasicColourPixelShader.txt");
 		//Create PSO.
 		psoManager = new PSOManager();
 		//psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,VertexLayoutCashe::GetStaticLayout());
@@ -117,7 +117,7 @@ public:
 		psoManager->createPSO(core, "AnimationTexturePSO", ATShader->vertexShader, ATShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 		psoManager->createPSO(core,"StaticBRDF", StaticNormalMapping->vertexShader, StaticNormalMapping->pixelShader, VertexLayoutCashe::GetStaticLayout());
 		psoManager->createPSO(core, "AnimatedBRDF", AnimNormalMapping->vertexShader, AnimNormalMapping->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
-
+		psoManager->createPSO(core, "BasicColourPSO", basicColour->vertexShader, basicColour->pixelShader, VertexLayoutCashe::GetStaticLayout());
 
 		//Create texture manager.
 		textureManager = new TextureManager(core);
@@ -159,12 +159,14 @@ public:
 
 
 		Material* skyDomeMat = new Material();
-		skyDomeMat->psoName = "StaticBRDF";
-		skyDomeMat->shader = StaticNormalMapping;
+		skyDomeMat->psoName = "BasicColourPSO";
+		skyDomeMat->shader = basicColour;
 		Engine::GameObject skyDome("Sky_Dome", new Sphere(core, 10,10,1,true), skyDomeMat);
 		skyDome.SetTexture(skyTexture,TextureType::ALBEDO);
 		skyDome.SetTexture(defaultNormalTexture, TextureType::NORMALS);
 		skyDome.GetMesh()->ScaleMesh(99);
+		MathLib::Quaternion rotation(MathLib::Vec3f(0, 0, MathLib::ToRadians(180)));
+		skyDome.GetMesh()->ModelMatrix() = skyDome.GetMesh()->ModelMatrix() * rotation.ToMatrix();
 		gameObjects.emplace_back(skyDome);
 
 	}

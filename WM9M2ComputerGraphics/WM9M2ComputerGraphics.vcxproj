@@ -190,6 +190,7 @@
     <Text Include="AnimationVertexShader.txt" />
     <Text Include="ATPixelShader.txt" />
     <Text Include="ATVetexShader.txt" />
+    <Text Include="BasicColourPixelShader.txt" />
     <Text Include="DifuseBRDF.txt" />
     <Text Include="NormalsPixelShader.txt" />
     <Text Include="NormalsVertexShader.txt" />

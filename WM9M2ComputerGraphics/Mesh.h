@@ -32,7 +32,7 @@ public:
 			meshes[i]->Draw(core);
 		}
 	}
-	MathLib::Mat4 ModelMatrix() {
+	MathLib::Mat4& ModelMatrix() {
 		return modelMatrix;
 	}
 	void SetTexture(Texture* t, TextureType type) {
