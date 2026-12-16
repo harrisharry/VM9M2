@@ -7,7 +7,7 @@ class Camera
 {
 private:
 	float _near = 0.1;
-	float _far = 100;
+	float _far = 1000;
 	float _FOV = 90.0f;
 	float aspectRatio = 1;
 	float _speed = 5.0f;

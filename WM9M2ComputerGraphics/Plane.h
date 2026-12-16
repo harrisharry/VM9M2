@@ -13,7 +13,6 @@ protected:
 	std::vector<STATIC_VERTEX> vertices;
 	std::vector<unsigned int> indices;
 
-
 	STATIC_VERTEX addVertex(MathLib::Vec3f p, MathLib::Vec3f n, float tu, float tv)
 	{
 		STATIC_VERTEX v;
@@ -136,12 +135,12 @@ protected:
 
 public:
 
-	Sphere(Core* core, unsigned int rings, unsigned int segments,unsigned int radius) {
+	Sphere(Core* core, unsigned int rings, unsigned int segments,unsigned int radius, bool flipNormals = false) {
 
 		_rings = rings;
 		_segments = segments;
 		_radius = radius;
-
+		flippedNormals = flipNormals;
 		Init(core);
 
 	}

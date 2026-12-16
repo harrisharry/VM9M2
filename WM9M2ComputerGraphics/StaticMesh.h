@@ -12,6 +12,9 @@ private:
 
 public:
 
+	StaticMesh(bool flipNormals = false) {
+		flippedNormals = flipNormals;
+	}
 	void LoadMesh(std::string fileName, Core* core) override {
 		GEMLoader::GEMModelLoader loader;
 
@@ -25,6 +28,9 @@ public:
 			{
 				STATIC_VERTEX v;
 				memcpy(&v, &gemmeshes[i].verticesStatic[j], sizeof(STATIC_VERTEX));
+				if (flippedNormals) {
+					v.normal = v.normal * -1;
+				}
 				vertices.push_back(v);
 			}
 

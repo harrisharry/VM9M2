@@ -139,13 +139,13 @@ public:
 		tree.LoadMesh("./Models/acacia_003.gem", core);
 
 
-		//Material* mat1 = new Material();
-		//mat1->psoName = "AnimatedBRDF";
-		//mat1->shader = AnimNormalMapping;
-		//Engine::GameObject player("Player", tRex, mat1);
-		//player.GetAnimationController()->SetAnimationState("Run");
-		//player.GetAnimationController()->PlayAnimation();
-		//gameObjects.emplace_back(player);
+		Material* mat1 = new Material();
+		mat1->psoName = "AnimatedBRDF";
+		mat1->shader = AnimNormalMapping;
+		Engine::GameObject player("Player", tRex, mat1);
+		player.GetAnimationController()->SetAnimationState("Run");
+		player.GetAnimationController()->PlayAnimation();
+		gameObjects.emplace_back(player);
 
 		//Material* mat2 = new Material();
 		//mat2->psoName = "NormalsPSO";
@@ -157,9 +157,10 @@ public:
 		Material* skyDomeMat = new Material();
 		skyDomeMat->psoName = "StaticBRDF";
 		skyDomeMat->shader = StaticNormalMapping;
-		Engine::GameObject skyDome("Sky_Dome", new Sphere(core, 10,10,1), skyDomeMat);
+		Engine::GameObject skyDome("Sky_Dome", new Sphere(core, 10,10,1,true), skyDomeMat);
 		skyDome.SetTexture(defaultTexture, TextureType::ALBEDO);
 		skyDome.SetTexture(defaultNormalTexture, TextureType::NORMALS);
+		skyDome.GetMesh()->ScaleMesh(99);
 		gameObjects.emplace_back(skyDome);
 
 	}
@@ -197,7 +198,7 @@ public:
 				anim->Update(deltaTime);
 				gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("bones", (void*)(anim->GetMatrices())); //Load the matrices for current animation to be played.
 			}
-			if (gameObjects[i].GetMat()->shader == shaderManager->GetShader("AnimatedNormalMappingShader") || shaderManager->GetShader("StaticNormalMappingShader")) {
+			if (gameObjects[i].GetMat()->shader == shaderManager->GetShader("AnimatedNormalMappingShader") || gameObjects[i].GetMat()->shader == shaderManager->GetShader("StaticNormalMappingShader")) {
 				//Send light information to the shader.
 				gameObjects[i].GetMat()->shader->pixelConstBuffers[0].Update("lightDirection", (void*)(&pointLight._lightDirection));
 				gameObjects[i].GetMat()->shader->pixelConstBuffers[0].Update("lightColour", (void*)&pointLight.colour);
@@ -213,7 +214,7 @@ public:
 			gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("VP", &viewProj);//Upload the projection * model matrix.
 
 
-			std::array<Texture*, 2> textures = gameObjects[0].GetTexture();
+			std::array<Texture*, 2> textures = gameObjects[i].GetTexture();
 
 			// ----- TODO: Create a AnimationPlayer / AnimationFSM to play animations. Then that AnimationPlayer will provide what matrices should be used to transform the mesh into its animation.
 			//if (gameObjects[i].GetTexture().size() != 0) { //If there are textures.

@@ -14,6 +14,7 @@ class Mesh
 protected:
 	std::vector<MeshData*> meshes;
 	MathLib::Mat4 modelMatrix;
+	bool flippedNormals = false;
 
 	//Stores textures.
 	std::array<Texture*, 2> meshTextures {};//NOTE: Needs to be the number of texture types

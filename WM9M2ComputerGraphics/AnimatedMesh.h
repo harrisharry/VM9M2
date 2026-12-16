@@ -18,8 +18,9 @@ public:
 	//Test for animation instance
 	//AnimationInstance instance;
 
-	AnimatedMesh(TextureManager* managerRef) {
+	AnimatedMesh(TextureManager* managerRef, bool flipNormals = false) {
 		manager = managerRef;
+		flippedNormals = flipNormals;
 	}
 	virtual void Mesh::LoadMesh(std::string fileName, Core* core) override {
 		GEMLoader::GEMModelLoader loader;
@@ -37,6 +38,10 @@ public:
 				
 				Animated_Vertex v;
 				memcpy(&v, &gemmeshes[i].verticesAnimated[j], sizeof(Animated_Vertex));
+
+				if (flippedNormals) {
+					v.normal = v.normal * -1;
+				}
 				vertices.push_back(v);
 			}
 
