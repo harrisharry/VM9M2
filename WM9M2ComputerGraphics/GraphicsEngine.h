@@ -122,6 +122,7 @@ public:
 		//Create texture manager.
 		textureManager = new TextureManager(core);
 		Texture* defaultTexture = textureManager->CreateTexture("./Models/Textures/DefaultTexture.png"); //Create default.
+		Texture* defaultNormalTexture = textureManager->CreateTexture("./Models/Textures/DefaultNormal.png"); //Create default.
 		textureManager->SetBindPoints(AnimNormalMapping->GetTextureBPReflection(core));
 
 		//Load the meshes required.
@@ -138,13 +139,13 @@ public:
 		tree.LoadMesh("./Models/acacia_003.gem", core);
 
 
-		Material* mat1 = new Material();
-		mat1->psoName = "AnimatedBRDF";
-		mat1->shader = AnimNormalMapping;
-		Engine::GameObject player("Player", tRex, mat1);
-		player.GetAnimationController()->SetAnimationState("Run");
-		player.GetAnimationController()->PlayAnimation();
-		gameObjects.emplace_back(player);
+		//Material* mat1 = new Material();
+		//mat1->psoName = "AnimatedBRDF";
+		//mat1->shader = AnimNormalMapping;
+		//Engine::GameObject player("Player", tRex, mat1);
+		//player.GetAnimationController()->SetAnimationState("Run");
+		//player.GetAnimationController()->PlayAnimation();
+		//gameObjects.emplace_back(player);
 
 		//Material* mat2 = new Material();
 		//mat2->psoName = "NormalsPSO";
@@ -153,12 +154,13 @@ public:
 		//Engine::GameObject floorPlane("Floor", floorMesh, mat2);
 		//gameObjects.emplace_back(floorPlane);
 
-		//Material* skyDomeMat = new Material();
-		//skyDomeMat->psoName = "StaticBRDF";
-		//skyDomeMat->shader = StaticNormalMapping;
-		//Engine::GameObject skyDome("Sky_Dome", new Sphere(core, 10,10,1), skyDomeMat);
-		//skyDome.SetTexture(defaultTexture);
-		//gameObjects.emplace_back(skyDome);
+		Material* skyDomeMat = new Material();
+		skyDomeMat->psoName = "StaticBRDF";
+		skyDomeMat->shader = StaticNormalMapping;
+		Engine::GameObject skyDome("Sky_Dome", new Sphere(core, 10,10,1), skyDomeMat);
+		skyDome.SetTexture(defaultTexture, TextureType::ALBEDO);
+		skyDome.SetTexture(defaultNormalTexture, TextureType::NORMALS);
+		gameObjects.emplace_back(skyDome);
 
 	}
 	bool ShouldClose() {
@@ -195,7 +197,7 @@ public:
 				anim->Update(deltaTime);
 				gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("bones", (void*)(anim->GetMatrices())); //Load the matrices for current animation to be played.
 			}
-			if (gameObjects[i].GetMat()->shader == shaderManager->GetShader("AnimatedNormalMappingShader")) {
+			if (gameObjects[i].GetMat()->shader == shaderManager->GetShader("AnimatedNormalMappingShader") || shaderManager->GetShader("StaticNormalMappingShader")) {
 				//Send light information to the shader.
 				gameObjects[i].GetMat()->shader->pixelConstBuffers[0].Update("lightDirection", (void*)(&pointLight._lightDirection));
 				gameObjects[i].GetMat()->shader->pixelConstBuffers[0].Update("lightColour", (void*)&pointLight.colour);
