@@ -62,6 +62,9 @@ namespace Engine {
 		Texture* GetTexture() {
 			return mesh->GetTexture();
 		}
+		void SetTexture(Texture* t) {
+			mesh->SetTexture(t);
+		}
 	};
 }
 

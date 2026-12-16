@@ -24,7 +24,9 @@ public:
 	MathLib::Mat4 ModelMatrix() {
 		return modelMatrix;
 	}
-
+	void SetTexture(Texture* t) {
+		texture = t;
+	}
 	void ScaleMesh(float scalar) {
 		modelMatrix.Scale(scalar);
 	}

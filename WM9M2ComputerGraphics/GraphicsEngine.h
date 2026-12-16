@@ -106,7 +106,8 @@ public:
 		//Different pixel shader to the normalsShader, but the pixel shader still outputs the normal of the object.
 		Shader* animationShader = shaderManager->HandleShaderCreation("AnimationShader", "./AnimationVertexShader.txt", "./NormalsPixelShader.txt");
 		Shader* ATShader = shaderManager->HandleShaderCreation("AnimationTextureShader", "./ATVetexShader.txt", "./ATPixelShader.txt");
-		Shader* normalMapping = shaderManager->HandleShaderCreation("NormalMappingShader","./ATVetexShader.txt", "./DifuseBRDF.txt");
+		Shader* AnimNormalMapping = shaderManager->HandleShaderCreation("AnimatedNormalMappingShader","./ATVetexShader.txt", "./DifuseBRDF.txt");
+		Shader* StaticNormalMapping = shaderManager->HandleShaderCreation("StaticNormalMappingShader", "./NormalsVertexShader.txt", "./DifuseBRDF.txt");
 		
 		//Create PSO.
 		psoManager = new PSOManager();
@@ -114,12 +115,14 @@ public:
 		psoManager->createPSO(core, "NormalsPSO", normalsShader->vertexShader, normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
 		psoManager->createPSO(core, "AnimationPSO", animationShader->vertexShader, animationShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 		psoManager->createPSO(core, "AnimationTexturePSO", ATShader->vertexShader, ATShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
-		psoManager->createPSO(core, "DifuseBRDF", normalMapping->vertexShader, normalMapping->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
+		psoManager->createPSO(core,"StaticBRDF", StaticNormalMapping->vertexShader, StaticNormalMapping->pixelShader, VertexLayoutCashe::GetStaticLayout());
+		psoManager->createPSO(core, "AnimatedBRDF", AnimNormalMapping->vertexShader, AnimNormalMapping->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 
 
 		//Create texture manager.
 		textureManager = new TextureManager(core);
-		textureManager->SetBindPoints(normalMapping->GetTextureBPReflection(core));
+		Texture* defaultTexture = textureManager->CreateTexture("./Models/Textures/DefaultTexture.png"); //Create default.
+		textureManager->SetBindPoints(AnimNormalMapping->GetTextureBPReflection(core));
 
 		//Load the meshes required.
 
@@ -135,21 +138,28 @@ public:
 		tree.LoadMesh("./Models/acacia_003.gem", core);
 
 
-		Material* mat1 = new Material();
-		mat1->psoName = "DifuseBRDF";
-		mat1->shader = normalMapping;
-		Engine::GameObject player("Player", tRex, mat1);
-		player.GetAnimationController()->SetAnimationState("roar");
-		player.GetAnimationController()->PlayAnimation();
-		gameObjects.emplace_back(player);
+		//Material* mat1 = new Material();
+		//mat1->psoName = "AnimatedBRDF";
+		//mat1->shader = AnimNormalMapping;
+		//Engine::GameObject player("Player", tRex, mat1);
+		//player.GetAnimationController()->SetAnimationState("Run");
+		//player.GetAnimationController()->PlayAnimation();
+		//gameObjects.emplace_back(player);
 
-		Material* mat2 = new Material();
-		mat2->psoName = "NormalsPSO";
-		mat2->shader = normalsShader;
-		Plane* floorMesh = new Plane(core);
-		Engine::GameObject floorPlane("Floor", floorMesh, mat2);
-		gameObjects.emplace_back(floorPlane);
+		//Material* mat2 = new Material();
+		//mat2->psoName = "NormalsPSO";
+		//mat2->shader = normalsShader;
+		//Plane* floorMesh = new Plane(core);
+		//Engine::GameObject floorPlane("Floor", floorMesh, mat2);
+		//gameObjects.emplace_back(floorPlane);
 
+		Material* skyDomeMat = new Material();
+		skyDomeMat->psoName = "StaticBRDF";
+		skyDomeMat->shader = StaticNormalMapping;
+		Engine::GameObject skyDome("Sky_Dome", new Sphere(core, 10,10,1), skyDomeMat);
+		//skyDome.SetTexture(defaultTexture);
+
+		gameObjects.emplace_back(skyDome);
 
 	}
 	bool ShouldClose() {
