@@ -12,8 +12,9 @@ private:
 
 public:
 
-	StaticMesh(bool flipNormals = false) {
+	StaticMesh(TextureManager* managerRef,bool flipNormals = false) {
 		flippedNormals = flipNormals;
+		manager = managerRef;
 	}
 	void LoadMesh(std::string fileName, Core* core) override {
 		GEMLoader::GEMModelLoader loader;
@@ -33,6 +34,16 @@ public:
 				}
 				vertices.push_back(v);
 			}
+
+			//Load the textures.
+			std::vector<std::string> textureFiles;
+			textureFiles.emplace_back(gemmeshes[i].material.find("albedo").getValue());
+			textureFiles.emplace_back(gemmeshes[i].material.find("nh").getValue());
+
+			Texture* texture = manager->CreateTexture(textureFiles[0]);
+			SetTexture(texture, TextureType::ALBEDO);
+			texture = manager->CreateTexture(textureFiles[1]);
+			SetTexture(texture, TextureType::NORMALS);
 
 			MeshData* mesh = new MeshData(core, vertices,gemmeshes[i].indices);
 			meshes.push_back(mesh);

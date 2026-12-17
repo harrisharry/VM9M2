@@ -12,6 +12,7 @@ enum TextureType
 class Mesh
 {
 protected:
+	TextureManager* manager;
 	std::vector<MeshData*> meshes;
 	MathLib::Mat4 modelMatrix;
 	bool flippedNormals = false;

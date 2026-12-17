@@ -8,7 +8,6 @@
 class AnimatedMesh : public Mesh
 {
 private:
-	TextureManager* manager;
 	Animation animation;
 	
 	std::vector<std::string> textureFiles;

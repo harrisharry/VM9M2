@@ -121,13 +121,20 @@ private:
 
 		return textureData;
 	}
+
+	//Returns false if the data is invalid.
+	bool ValidateTexuteData(TextureData data) {
+		if (data.channels == 0 || data.width == 0 || data.height == 0) {
+			return false;
+		}
+
+		return true;
+	}
 public:
 
 	TextureManager(Core* core) {
 		coreRef = core;
 	}
-
-
 
 	Texture* CreateTexture(std::string filename) {
 
@@ -136,6 +143,10 @@ public:
 		//Load the texture data.
 		TextureData tData = LoadTextureFromFile(filename);
 		Texture* t = new Texture(); 
+		if (!ValidateTexuteData(tData)) {
+			return nullptr;
+		}
+
 		t->textureName = filename;
 		t->Init(coreRef,tData);
 

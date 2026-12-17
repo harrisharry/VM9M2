@@ -23,6 +23,9 @@ protected:
 		v.tv = tv;
 		return v;
 	}
+	ShapeMesh(TextureManager* manager) : StaticMesh(manager){
+
+	}
 	virtual void Init(Core* core) = 0;
 	
 
@@ -33,7 +36,7 @@ class Plane : public ShapeMesh
 protected:
 
 public:
-	Plane(Core* core) {
+	Plane(TextureManager* manager,Core* core) : ShapeMesh(manager) {
 
 		Init(core);
 
@@ -59,7 +62,7 @@ class Square : public ShapeMesh
 {
 public:
 
-	Square(Core* core ) {
+	Square(Core* core ) : ShapeMesh(manager) {
 	
 		Init(core);
 	}
@@ -135,7 +138,7 @@ protected:
 
 public:
 
-	Sphere(Core* core, unsigned int rings, unsigned int segments,unsigned int radius, bool flipNormals = false) {
+	Sphere(Core* core, unsigned int rings, unsigned int segments,unsigned int radius, TextureManager* manager, bool flipNormals = false) : ShapeMesh(manager) {
 
 		_rings = rings;
 		_segments = segments;
