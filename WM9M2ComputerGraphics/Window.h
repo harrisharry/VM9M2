@@ -9,6 +9,15 @@ public:
 	MathLib::Vec3f currentPos;
 	MathLib::Vec3f delta;
 
+	MathLib::Vec3f centerOfScreen;
+
+	void CalculateCenterOfWindow(HWND window) {
+		RECT windowRect;
+		GetClientRect(window, &windowRect);
+
+		centerOfScreen.x = (windowRect.right - windowRect.left) * .5f;
+		centerOfScreen.y = (windowRect.bottom - windowRect.top) * .5f;
+	}
 	void Update(HWND window) {
 		POINT pt{};
 		if (!GetCursorPos(&pt)) {
@@ -23,6 +32,7 @@ public:
 		delta.y = currentPos.y - prevPos.y;
 
 		prevPos = currentPos;
+
 	}
 };
 

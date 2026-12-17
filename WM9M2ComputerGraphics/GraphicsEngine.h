@@ -46,6 +46,7 @@ private:
 
 		//Test camera rotation.
 		if (win.keys[VK_LEFT] == 1) {
+			//Rotate camera based on mouse movement.
 
 			mainCamera.RotateCamera(MathLib::Vec3f(0, -(45 * deltaTime * mainCamera.Speed()), 0));
 		}
@@ -59,15 +60,22 @@ private:
 			mainCamera.RotateCamera(MathLib::Vec3f(45 * deltaTime * mainCamera.Speed(), 0, 0));
 		}
 
-		//NOTE: Tried to use mouse delta but because the screen is small, and the mouse can go out of window, it isnt very intuitive.
-		//if (win.mouseState->delta.x > 25) {
-		//	mainCamera.RotateCamera(MathLib::Vec3f(0, -(45 * deltaTime * mainCamera.Speed()), 0));
-		//}
-		//else if (win.mouseState->delta.x < -25) {
 
-		//	mainCamera.RotateCamera(MathLib::Vec3f(0, 45 * deltaTime * mainCamera.Speed(), 0));
-		//}
 
+
+
+		//if(win.mouseState->delta.x > 0)
+		//	mainCamera.RotateCamera(MathLib::Vec3f(0, (45 * deltaTime * mainCamera.Speed()), 0));
+		//else if(win.mouseState->delta.x < 0)
+		//	mainCamera.RotateCamera(MathLib::Vec3f(0, ( - 45 * deltaTime * mainCamera.Speed()), 0));
+
+
+		//if (win.mouseState->delta.y > .5f)
+		//	mainCamera.RotateCamera(MathLib::Vec3f((45 * deltaTime * mainCamera.Speed()) * 1.5f, 0, 0));
+		//else if (win.mouseState->delta.y < -.5f)
+		//	mainCamera.RotateCamera(MathLib::Vec3f(-45 * deltaTime * mainCamera.Speed() * 1.5f,0 , 0));
+
+		//Handle moving position.
 
 		if (win.keys[87] == 1) { //If the w key is pressed.
 			mainCamera.MoveCameraForward(deltaTime);
@@ -88,6 +96,8 @@ private:
 		if (win.keys[VK_CONTROL] == 1) {
 			mainCamera.MoveCameraDown(deltaTime);
 		}
+
+		win.mouseState->delta = MathLib::Vec3f(0, 0, 0);
 	}
 
 public:
@@ -98,7 +108,11 @@ public:
 		win.Initialise(1024,1024,"Cool Window");
 		core->Init(win.hwnd,win._width,win._height);
 
+
 		shaderManager = new ShaderManager(core);
+
+
+		win.mouseState->CalculateCenterOfWindow(win.hwnd);
 
 		//Create shaders.
 		//Shader* lightsShader = shaderManager->HandleShaderCreation("LightsShader", "./vertexShader.txt", "./PulsingPixelShader.txt");
@@ -244,7 +258,6 @@ public:
 		core->FinishFrame();
 
 
-		win.mouseState->delta = MathLib::Vec3f(0, 0, 0);
 
 	}
 
