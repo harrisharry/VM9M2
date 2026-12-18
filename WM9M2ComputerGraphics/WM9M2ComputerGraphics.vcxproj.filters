@@ -177,5 +177,8 @@
     <Text Include="BasicColourPixelShader.txt">
       <Filter>Resource Files</Filter>
     </Text>
+    <Text Include="StaticInstancingVertexShader.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
   </ItemGroup>
 </Project>

@@ -196,6 +196,7 @@
     <Text Include="NormalsVertexShader.txt" />
     <Text Include="PixelShader.txt" />
     <Text Include="PulsingPixelShader.txt" />
+    <Text Include="StaticInstancingVertexShader.txt" />
     <Text Include="vertexShader.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -5,16 +5,24 @@
 #include "VertexLayoutCashe.h"
 #include <vector>
 
+struct INSTANCE
+{
+	MathLib::Mat4 w;
+};
+
 class MeshData
 {
 private:
 
 	ID3D12Resource* vertexBuffer;
 	ID3D12Resource* indexBuffer;
+	ID3D12Resource* instanceBuffer;
 	D3D12_VERTEX_BUFFER_VIEW vbView;
 	D3D12_INDEX_BUFFER_VIEW ibView;
+	D3D12_VERTEX_BUFFER_VIEW instancedView;
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc;
 	unsigned int numMeshIndices;
+	std::vector<INSTANCE> instancedData;
 
 	void LoadFromVerts(Core* core, std::vector <STATIC_VERTEX> vertices, std::vector <unsigned int> indices)
 	{
@@ -77,6 +85,30 @@ private:
 		ibView.Format = DXGI_FORMAT_R32_UINT;
 		ibView.SizeInBytes = numIndices * sizeof(unsigned int);
 		numMeshIndices = numIndices;
+
+		if (instancedData.size() != 0) //Only creates something if it already has instanced data before init is calle .
+		{
+			//Create instance buffer on the GPU.
+			D3D12_RESOURCE_DESC instancedDesc{};
+			instancedDesc.Width = numVertices * vertexSizeInBytes;
+			instancedDesc.Height = 1;
+			instancedDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+			instancedDesc.DepthOrArraySize = 1;
+			instancedDesc.MipLevels = 1;
+			instancedDesc.SampleDesc.Count = 1;
+			instancedDesc.SampleDesc.Quality = 0;
+			instancedDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
+			core->device->CreateCommittedResource(&heapprops, D3D12_HEAP_FLAG_NONE, &instancedDesc,
+				D3D12_RESOURCE_STATE_COMMON, NULL, IID_PPV_ARGS(&instanceBuffer));
+
+			core->UploadResource(instanceBuffer, &instancedData[0], instancedData.size() * sizeof(INSTANCE),
+				D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+
+			instancedView.BufferLocation = instanceBuffer->GetGPUVirtualAddress();
+			instancedView.StrideInBytes = sizeof(INSTANCE);
+			instancedView.SizeInBytes = instancedData.size() * sizeof(INSTANCE);
+		}
 	}
 
 public:
@@ -87,16 +119,28 @@ public:
 		LoadFromVerts(core, vertices, indicies);
 	}
 	//Load from static vertices.
-	MeshData(Core* core, std::vector <STATIC_VERTEX> vertices, std::vector<unsigned int> indicies)
+	MeshData(Core* core, std::vector <STATIC_VERTEX> vertices, std::vector<unsigned int> indicies, std::vector<INSTANCE> instances = std::vector<INSTANCE>())
 	{
+		instancedData = instances;
 		LoadFromVerts(core,vertices,indicies);
 	}
-
+	void SetInstanceData(std::vector<INSTANCE> instanceData) {
+		instancedData = instanceData;
+	}
 	void Draw(Core* core) {
 		core->getCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		core->getCommandList()->IASetVertexBuffers(0,1,&vbView);
 		core->getCommandList()->IASetIndexBuffer(&ibView);
 		core->getCommandList()->DrawIndexedInstanced(numMeshIndices, 1, 0, 0, 0);
+	}
+	void DrawInstanced(Core* core) {
+		if (instanceBuffer == nullptr) return; //Don't do anything if the instanceBuffer wasnt set up. Safety.
+
+		D3D12_VERTEX_BUFFER_VIEW bufferViews[2]{ vbView, instancedView };
+		core->getCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		core->getCommandList() -> IASetVertexBuffers(0, 2, bufferViews);
+		core->getCommandList() -> IASetIndexBuffer(&ibView);
+		core->getCommandList() -> DrawIndexedInstanced(numMeshIndices, instancedData.size(), 0, 0, 0);
 	}
 };
 

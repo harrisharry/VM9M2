@@ -9,5 +9,6 @@ public:
 
 	Shader* shader;
 	std::string psoName = "";
+	bool useNormalMapping = true;
 
 };

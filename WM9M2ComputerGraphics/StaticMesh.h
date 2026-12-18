@@ -45,7 +45,7 @@ public:
 			texture = manager->CreateTexture(textureFiles[1]);
 			SetTexture(texture, TextureType::NORMALS);
 
-			MeshData* mesh = new MeshData(core, vertices,gemmeshes[i].indices);
+			MeshData* mesh = new MeshData(core, vertices,gemmeshes[i].indices,instances);
 			meshes.push_back(mesh);
 		}
 	}

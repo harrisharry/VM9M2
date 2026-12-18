@@ -122,6 +122,7 @@ public:
 		Shader* ATShader = shaderManager->HandleShaderCreation("AnimationTextureShader", "./ATVetexShader.txt", "./ATPixelShader.txt");
 		Shader* AnimNormalMapping = shaderManager->HandleShaderCreation("AnimatedNormalMappingShader","./ATVetexShader.txt", "./DifuseBRDF.txt");
 		Shader* StaticNormalMapping = shaderManager->HandleShaderCreation("StaticNormalMappingShader", "./NormalsVertexShader.txt", "./DifuseBRDF.txt");
+		Shader* StaticNormalMappingInstancing = shaderManager->HandleShaderCreation("StaticNormalMappingInstancing", "./StaticInstancingVertexShader.txt", "./DifuseBRDF.txt");
 		Shader* basicColour = shaderManager->HandleShaderCreation("BasicColour", "./NormalsVertexShader.txt", "./BasicColourPixelShader.txt");
 		//Create PSO.
 		psoManager = new PSOManager();
@@ -132,6 +133,7 @@ public:
 		psoManager->createPSO(core,"StaticBRDF", StaticNormalMapping->vertexShader, StaticNormalMapping->pixelShader, VertexLayoutCashe::GetStaticLayout());
 		psoManager->createPSO(core, "AnimatedBRDF", AnimNormalMapping->vertexShader, AnimNormalMapping->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 		psoManager->createPSO(core, "BasicColourPSO", basicColour->vertexShader, basicColour->pixelShader, VertexLayoutCashe::GetStaticLayout());
+		psoManager->createPSO(core, "StaticInstancingPSO", StaticNormalMappingInstancing->vertexShader, StaticNormalMappingInstancing->pixelShader, VertexLayoutCashe::GetStaticInstanceLayout());
 
 		//Create texture manager.
 		textureManager = new TextureManager(core);
@@ -152,12 +154,14 @@ public:
 		tRex->ScaleMesh(0.01);
 
 		Mesh* treeMesh = new StaticMesh(textureManager);
+		std::vector<INSTANCE> data = { INSTANCE{ MathLib::Mat4() }, INSTANCE{ MathLib::Mat4::Translate(MathLib::Vec3f(0,0,10)) } };
+		treeMesh->SetMeshInstance(data);
 		treeMesh->LoadMesh("./Models/acacia_003.gem", core);
 		treeMesh->ScaleMesh(.05f);
 
 		Material* treeMat = new Material;
-		treeMat->psoName = "StaticBRDF";
-		treeMat->shader = StaticNormalMapping;
+		treeMat->psoName = "StaticInstancingPSO";
+		treeMat->shader = StaticNormalMappingInstancing;
 		Engine::GameObject tree("Tree",treeMesh,treeMat);
 		gameObjects.emplace_back(tree);
 
@@ -173,6 +177,7 @@ public:
 		Material* mat2 = new Material();
 		mat2->psoName = "NormalsPSO";
 		mat2->shader = normalsShader;
+		mat2->useNormalMapping = false;
 		Plane* floorMesh = new Plane(textureManager,core);
 		Engine::GameObject floorPlane("Floor", floorMesh, mat2);
 		gameObjects.emplace_back(floorPlane);
@@ -181,6 +186,7 @@ public:
 		Material* skyDomeMat = new Material();
 		skyDomeMat->psoName = "BasicColourPSO";
 		skyDomeMat->shader = basicColour;
+		skyDomeMat->useNormalMapping = false;
 		Engine::GameObject skyDome("Sky_Dome", new Sphere(core, 10,10,1,textureManager,true), skyDomeMat);
 		skyDome.SetTexture(skyTexture,TextureType::ALBEDO);
 		skyDome.SetTexture(defaultNormalTexture, TextureType::NORMALS);
@@ -224,7 +230,7 @@ public:
 				anim->Update(deltaTime);
 				gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("bones", (void*)(anim->GetMatrices())); //Load the matrices for current animation to be played.
 			}
-			if (gameObjects[i].GetMat()->shader == shaderManager->GetShader("AnimatedNormalMappingShader") || gameObjects[i].GetMat()->shader == shaderManager->GetShader("StaticNormalMappingShader")) {
+			if (gameObjects[i].GetMat()->useNormalMapping) {
 				//Send light information to the shader.
 				gameObjects[i].GetMat()->shader->pixelConstBuffers[0].Update("lightDirection", (void*)(&pointLight._lightDirection));
 				gameObjects[i].GetMat()->shader->pixelConstBuffers[0].Update("lightColour", (void*)&pointLight.colour);
@@ -253,7 +259,13 @@ public:
 				}
 				psoManager->bind(core, gameObjects[i].GetMat()->psoName);
 				gameObjects[i].GetMat()->shader->Apply(core);
-				gameObjects[i].Draw(core);
+				if (gameObjects[i].GetMat()->psoName == "StaticInstancingPSO") //If instancing
+				{
+					gameObjects[i].GetMesh()->DrawInstancedMesh(core);
+				}
+				else { 
+					gameObjects[i].Draw(core);
+				}
 			
 		}
 

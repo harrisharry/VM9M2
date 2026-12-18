@@ -16,6 +16,7 @@ protected:
 	std::vector<MeshData*> meshes;
 	MathLib::Mat4 modelMatrix;
 	bool flippedNormals = false;
+	std::vector<INSTANCE> instances;
 
 	//Stores textures.
 	std::array<Texture*, 2> meshTextures {};//NOTE: Needs to be the number of texture types
@@ -31,6 +32,14 @@ public:
 	void DrawMesh(Core* core) {
 		for (int i = 0; i < meshes.size(); i++) {
 			meshes[i]->Draw(core);
+		}
+	}
+	void SetMeshInstance(std::vector<INSTANCE> data) {
+		instances = data;
+	}
+	void DrawInstancedMesh(Core* core) {
+		for (int i = 0; i < meshes.size(); i++) {
+			meshes[i]->DrawInstanced(core);
 		}
 	}
 	MathLib::Mat4& ModelMatrix() {
