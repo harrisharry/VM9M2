@@ -116,14 +116,14 @@ public:
 
 		//Create shaders.
 		//Shader* lightsShader = shaderManager->HandleShaderCreation("LightsShader", "./vertexShader.txt", "./PulsingPixelShader.txt");
-		Shader* normalsShader = shaderManager->HandleShaderCreation("NormalsShader", "./NormalsVertexShader.txt", "./NormalsPixelShader.txt");
+		Shader* normalsShader = shaderManager->HandleShaderCreation("NormalsShader", "./StaticVertexShader.txt", "./NormalsPixelShader.txt");
 		//Different pixel shader to the normalsShader, but the pixel shader still outputs the normal of the object.
 		//Shader* animationShader = shaderManager->HandleShaderCreation("AnimationShader", "./AnimationVertexShader.txt", "./NormalsPixelShader.txt");
 		Shader* ATShader = shaderManager->HandleShaderCreation("AnimationTextureShader", "./ATVetexShader.txt", "./ATPixelShader.txt");
 		Shader* AnimNormalMapping = shaderManager->HandleShaderCreation("AnimatedNormalMappingShader","./ATVetexShader.txt", "./DifuseBRDF.txt");
-		Shader* StaticNormalMapping = shaderManager->HandleShaderCreation("StaticNormalMappingShader", "./NormalsVertexShader.txt", "./DifuseBRDF.txt");
+		Shader* StaticNormalMapping = shaderManager->HandleShaderCreation("StaticNormalMappingShader", "./StaticVertexShader.txt", "./DifuseBRDF.txt");
 		Shader* StaticNormalMappingInstancing = shaderManager->HandleShaderCreation("StaticNormalMappingInstancing", "./StaticInstancingVertexShader.txt", "./DifuseBRDF.txt");
-		Shader* basicColour = shaderManager->HandleShaderCreation("BasicColour", "./NormalsVertexShader.txt", "./BasicColourPixelShader.txt");
+		Shader* basicColour = shaderManager->HandleShaderCreation("BasicColour", "./StaticVertexShader.txt", "./BasicColourPixelShader.txt");
 		//Create PSO.
 		psoManager = new PSOManager();
 		//psoManager->createPSO(&core,"DefaultPSO",lightsShader->vertexShader, lightsShader->pixelShader,VertexLayoutCashe::GetStaticLayout());
@@ -223,6 +223,7 @@ public:
 
 
 		//Draw all gameobjects.
+		//No AABB to use to test whether objects are within the cameras viewing planes to be culled. All objects are sent to the GPU.
 		for (int i = 0; i < gameObjects.size(); i++) {
 			
 			AnimationController* anim = gameObjects[i].GetAnimationController();
@@ -242,6 +243,7 @@ public:
 
 
 			//Update constant buffers corrisponding to the object.
+			//Can be done once per frame. 
 			gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("W", &modelMatrix); //Upload model matrix to const buffer.
 			gameObjects[i].GetMat()->shader->vertexConstBuffers[0].Update("VP", &viewProj);//Upload the projection * model matrix.
 

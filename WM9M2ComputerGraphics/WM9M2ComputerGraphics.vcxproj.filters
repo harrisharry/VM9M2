@@ -159,7 +159,7 @@
     <Text Include="NormalsPixelShader.txt">
       <Filter>Resource Files</Filter>
     </Text>
-    <Text Include="NormalsVertexShader.txt">
+    <Text Include="StaticVertexShader.txt">
       <Filter>Resource Files</Filter>
     </Text>
     <Text Include="AnimationVertexShader.txt">

@@ -86,7 +86,7 @@ private:
 		ibView.SizeInBytes = numIndices * sizeof(unsigned int);
 		numMeshIndices = numIndices;
 
-		if (instancedData.size() != 0) //Only creates something if it already has instanced data before init is calle .
+		if (instancedData.size() != 0) //Only creates something if it already has instanced data before init is called.
 		{
 			//Create instance buffer on the GPU.
 			D3D12_RESOURCE_DESC instancedDesc{};
