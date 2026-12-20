@@ -180,5 +180,8 @@
     <Text Include="StaticInstancingVertexShader.txt">
       <Filter>Resource Files</Filter>
     </Text>
+    <Text Include="BRDFOnlyPixelShader.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
   </ItemGroup>
 </Project>

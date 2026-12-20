@@ -37,6 +37,7 @@ float3 lightDir = normalize(-lightDirection);
 //Compute TBN
 float3 normal = normalize(input.Normal);
 float3 tangent = normalize(input.Tangent.xyz);
+
 float3 binormal = normalize(cross(normal,tangent));
 binormal = binormal * input.Tangent.w;
 float3x3 TBN = float3x3(tangent,binormal,normal);

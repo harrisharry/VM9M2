@@ -105,7 +105,8 @@ public:
 
 	virtual void IntialiseSubSystem() override {
 
-		win.Initialise(1024,1024,"Cool Window");
+		win.Initialise(2560,1440,"Cool Window");
+		mainCamera->CalculateAspectRatio(win._width,win._height);
 		core->Init(win.hwnd,win._width,win._height);
 
 
@@ -121,6 +122,7 @@ public:
 		//Shader* animationShader = shaderManager->HandleShaderCreation("AnimationShader", "./AnimationVertexShader.txt", "./NormalsPixelShader.txt");
 		Shader* ATShader = shaderManager->HandleShaderCreation("AnimationTextureShader", "./ATVetexShader.txt", "./ATPixelShader.txt");
 		Shader* AnimNormalMapping = shaderManager->HandleShaderCreation("AnimatedNormalMappingShader","./ATVetexShader.txt", "./DifuseBRDF.txt");
+		Shader* BRDFOnly = shaderManager->HandleShaderCreation("BRDFOnly", "./StaticVertexShader.txt", "./BRDFOnlyPixelShader.txt");
 		Shader* StaticNormalMapping = shaderManager->HandleShaderCreation("StaticNormalMappingShader", "./StaticVertexShader.txt", "./DifuseBRDF.txt");
 		Shader* StaticNormalMappingInstancing = shaderManager->HandleShaderCreation("StaticNormalMappingInstancing", "./StaticInstancingVertexShader.txt", "./DifuseBRDF.txt");
 		Shader* basicColour = shaderManager->HandleShaderCreation("BasicColour", "./StaticVertexShader.txt", "./BasicColourPixelShader.txt");
@@ -130,6 +132,7 @@ public:
 		psoManager->createPSO(core, "NormalsPSO", normalsShader->vertexShader, normalsShader->pixelShader, VertexLayoutCashe::GetStaticLayout());
 		//psoManager->createPSO(core, "AnimationPSO", animationShader->vertexShader, animationShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 		psoManager->createPSO(core, "AnimationTexturePSO", ATShader->vertexShader, ATShader->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
+		psoManager->createPSO(core, "BRDFOnlyPSO", BRDFOnly->vertexShader, BRDFOnly->pixelShader, VertexLayoutCashe::GetStaticLayout());
 		psoManager->createPSO(core,"StaticBRDF", StaticNormalMapping->vertexShader, StaticNormalMapping->pixelShader, VertexLayoutCashe::GetStaticLayout());
 		psoManager->createPSO(core, "AnimatedBRDF", AnimNormalMapping->vertexShader, AnimNormalMapping->pixelShader, VertexLayoutCashe::GetAnimatedLayout());
 		psoManager->createPSO(core, "BasicColourPSO", basicColour->vertexShader, basicColour->pixelShader, VertexLayoutCashe::GetStaticLayout());

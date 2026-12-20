@@ -33,6 +33,9 @@ public:
 	MathLib::Mat4 CaculatePerpectiveMatrix() const {
 		return MathLib::Mat4::PrespectiveMatrix(aspectRatio, _FOV, _near,_far);
 	}
+	void CalculateAspectRatio(unsigned int width, unsigned int height) {
+		aspectRatio = width / height;
+	}
 
 	MathLib::Mat4 CalcualteViewMatrix() const {
 

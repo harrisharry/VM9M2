@@ -1,0 +1,36 @@
+static const float PI = 3.14159265359f;
+
+Texture2D tex : register(t0);
+SamplerState samplerLinear : register(s0);
+
+cbuffer lightBuffer : register(b0)
+{
+ float3 lightDirection;
+ float3 lightColour;
+ float intensity;
+};
+
+struct PS_INPUT
+{
+float4 Pos : SV_POSITION;
+float3 Normal : NORMAL;
+float4 Tangent : TANGENT;
+float2 TexCoords : TEXCOORD;
+float4 worldPos : WORLDPOS;
+};
+
+float4 PS(PS_INPUT input) : SV_Target0
+{
+
+//Get surface colour.
+float4 surfaceColour = tex.Sample(samplerLinear, input.TexCoords);
+float3 lightDir = normalize(-lightDirection); //Negative because we want direction to be vertex pos to light source. Not other way around.
+
+float ambientLight = .05f;
+float diffuseLight = max(dot(lightDir,normalize(input.Normal)),0); //Compute diffuse lighting. (Calculates if the light dir and normal are in similar direction. Meaning its lit.)
+
+float3 final = (surfaceColour.rgb / PI) * (lightColour * intensity)  * (diffuseLight + ambientLight);
+
+return float4(final,1);
+
+}

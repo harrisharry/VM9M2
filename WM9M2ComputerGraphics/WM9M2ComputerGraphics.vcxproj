@@ -191,6 +191,7 @@
     <Text Include="ATPixelShader.txt" />
     <Text Include="ATVetexShader.txt" />
     <Text Include="BasicColourPixelShader.txt" />
+    <Text Include="BRDFOnlyPixelShader.txt" />
     <Text Include="DifuseBRDF.txt" />
     <Text Include="NormalsPixelShader.txt" />
     <Text Include="StaticVertexShader.txt" />
